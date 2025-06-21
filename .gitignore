@@ -1,0 +1,6 @@
+.git
+pyvenv.cfg
+data/
+.envrc
+__init__
+__pycache__
