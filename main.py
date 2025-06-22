@@ -1,11 +1,17 @@
+from controller import login_usr
 import typer
 
 app = typer.Typer()
 
 
 @app.command()
-def hello(name: str, name2:str):
-    print(f"Hello {name} from {name2}")
+def login(email:str, mdp:str):
+    user = login_usr(email=email, password=mdp)
+    if user is None:
+        print("Incorrect Password or email. Please try again!")
+    else:
+        print(f"Hello {user.name}")
+        
 
 
 @app.command()

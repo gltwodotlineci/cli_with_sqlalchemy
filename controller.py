@@ -1,16 +1,13 @@
 from models import User, Base, Client, Contract, Event
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm.exc import NoResultFound
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
 # Creating first user:
-usr = User(name="Aqif", email="aqif@kap.fr",
-           password="1234glen", role="general")
-
-
 def create_usr(name:str, email:str, password:str, role:str) -> None:
     user = User(name=name, email=email,
                 password=password, role=role)
@@ -44,12 +41,14 @@ def create_event(client:Client, contract:Contract, starting_date:str,
 
 
 # search user:
-user = session.query(User).filter_by(name="Aqif").first()
-client = session.query(Client).filter_by(email="arthur@piano.fr").first()
-contract = session.query(Contract).first()
-event = session.query(Event).first()
+# user = session.query(User).filter_by(name="Aqif").first()
+# client = session.query(Client).filter_by(email="arthur@piano.fr").first()
+# contract = session.query(Contract).first()
+# event = session.query(Event).first()
 
-print("The new Contract amount is: ", event.note)
+# users = session.query(User).all()
+# print("The new Contract amount is: ", event.note)
+
 # create_usr(name="Aqif", email="aqif@kap.fr",
 #            password="1234glen", role="general")
 
@@ -63,4 +62,14 @@ print("The new Contract amount is: ", event.note)
 #                 ending_date="13-12-2025",support="Arif Teneqja",
 #                 location="LA", atendees=99, note="Bring moctails colotov")
 
+
+
+def login_usr(email:str, password:str):
+
+    try:
+        user = session.query(User).filter_by(email=email,
+                                             password=password).first()
+        return user
+    except NoResultFound:
+        return False
 
