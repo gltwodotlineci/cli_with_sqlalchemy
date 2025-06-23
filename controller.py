@@ -2,6 +2,7 @@ from models import User, Base, Client, Contract, Event
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.exc import NoResultFound
+import jwt, secrets
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
@@ -69,7 +70,17 @@ def login_usr(email:str, password:str):
     try:
         user = session.query(User).filter_by(email=email,
                                              password=password).first()
+        payload = {"id": str(user.id),
+                   "email": user.email
+                   }
+        secret = secrets.token_hex(8)
+        token = jwt.encode(payload, key=secret, algorithm='HS256')
+        # jwt.decode(token, key='my_super_secret', algorithms=['HS256', ])
+        with open(".env", "w") as f:
+            f.write(f"secret={secret}\n")
+            f.write(f"token={token}\n")
+            f.write(f"user_id={user.id}\n")
         return user
     except NoResultFound:
         return False
-
+# 8fd5280b4eebdfa8

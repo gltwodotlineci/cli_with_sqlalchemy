@@ -10,8 +10,8 @@ def login(email:str, mdp:str):
     if user is None:
         print("Incorrect Password or email. Please try again!")
     else:
-        print(f"Hello {user.name}")
-        
+        print(f"Welcome {user.name}")
+
 
 
 @app.command()
