@@ -1,4 +1,6 @@
-from controller import login_usr
+from controller import login_usr, create_user, session_obj, create_client, \
+    create_contract, create_event, disconnect
+from views.show_list import show_clients, show_contracts, show_events
 import typer
 
 app = typer.Typer()
@@ -13,10 +15,53 @@ def login(email:str, mdp:str):
         print(f"Welcome {user.name}")
 
 
+@app.command()
+def logout():
+    disconnect()
+
 
 @app.command()
-def goodbye(name:str):
-    print(f"Goodbye {name}")
+def add_user(name:str, email:str, password:str, role:str):
+
+    usr, msg = create_user(name=name, email=email, password=password,
+                              role=role)
+    if usr is False:
+        print(msg)
+    else:
+        session_obj(usr)
+
+
+@app.command()
+def add_client(full_name:str, email:str, company_name:str):
+    client, message = create_client(full_name=full_name, email=email,
+                                    company_name=company_name)
+    if client is False:
+        print(message)
+    else:
+        session_obj(client)
+
+
+@app.command()
+def add_contract(email:str, amount:int, rest:int):
+    client, message = create_contract( email=email, amount=amount, rest=rest)
+    if client is False:
+        print(message)
+    else:
+        session_obj(client)
+
+
+@app.command()
+def add_event(email:str, starting_date, ending_date, support:str,
+              location:str, atendees:int, note:str):
+    event, message = create_event( email=email, starting_date=starting_date,
+                                   ending_date=ending_date, support=support,
+                                   location=location, atendees=atendees,
+                                   note=note)
+    if event is False:
+        print(message)
+    else:
+        session_obj(event)
+
 
 if __name__ == "__main__":
     app()

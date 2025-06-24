@@ -13,7 +13,7 @@ class Event(Base):
 	client_id = Column(Integer, ForeignKey('client.id'))
 	contract_id = Column(Integer, ForeignKey('contract.id'))
 	starting_date = Column(DateTime, nullable=False)
-	endind_date = Column(DateTime, nullable=False)
+	ending_date = Column(DateTime, nullable=False)
 	support_contact = Column(String)
 	location = Column(String, nullable=False)
 	atendees = Column(Integer, nullable=False)
@@ -27,6 +27,7 @@ class Contract(Base):
 
 	id = Column(Integer, primary_key=True)
 	client_id = Column(Integer, ForeignKey('client.id'))
+	number = Column(String, nullable=False)
 	date = Column(DateTime, default=datetime.utcnow, nullable=False)
 	amount = Column(Integer, nullable=False)
 	rest_amount = Column(Integer)
@@ -61,7 +62,7 @@ class User(Base):
 
 	__table_args__=(
 			CheckConstraint(
-					"role IN ('general', 'manager', 'trade', 'support')",
+					"role IN ('admin', 'manager', 'trade', 'support')",
 					name="check_user_role"
 					),
 			)
