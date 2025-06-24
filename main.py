@@ -42,12 +42,13 @@ def add_client(full_name:str, email:str, company_name:str):
 
 
 @app.command()
-def add_contract(email:str, amount:int, rest:int):
-    client, message = create_contract( email=email, amount=amount, rest=rest)
-    if client is False:
+def add_contract(email:str, number:str, amount:int, rest:int):
+    contract, message = create_contract(client_email=email, number=number,
+                                        amount=amount, rest=rest)
+    if contract is False:
         print(message)
     else:
-        session_obj(client)
+        session_obj(contract)
 
 
 @app.command()

@@ -1,4 +1,5 @@
 .git
+token.txt
 pyvenv.cfg
 data/
 .envrc

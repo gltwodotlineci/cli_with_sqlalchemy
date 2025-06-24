@@ -23,10 +23,17 @@ def show_clients():
 
 
 def show_contracts():
+    if authenticate() is False:
+        print("You are not authenticated.")
+        return False
+    perm, _ = permission("manager")
+    if perm is False:
+        print("You have no credentials to look the contracts.")
+        return False
     contracts = session.query(Contract).all()
     print("     ***     ***     *** ")
     for contract in contracts:
-        print(f"ID: {contract.id}, Client Name: {contract.client.full_name}, Number: {contract.number}, Amount: {contract.amount}, Rest Amount: {contract.rest_amount}, Signed: {contract.signed}")
+        print(f"NB: {contract.number}, Client Name: {contract.client.full_name}, Amount: {contract.amount}, Rest Amount: {contract.rest_amount}")#, Signed: {contract.signed}")
     print("     ***     ***     *** ")
 
 def show_events():

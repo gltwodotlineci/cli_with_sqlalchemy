@@ -7,8 +7,8 @@ from sqlalchemy.orm.exc import NoResultFound
 from datetime import datetime, timezone, timedelta
 import jwt, os
 from dotenv import load_dotenv
-import secrets
 
+load_dotenv(dotenv_path='.env', override=True)
 engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
@@ -54,14 +54,15 @@ def create_client(full_name:str, email:str,
     return client, ""
 
 
-def create_contract(client_email:str, amount:int, rest:int) -> None:
+def create_contract(client_email:str, number:str, amount:int,
+                    rest:int) -> None:
     if authenticate() is False:
         msg0 = "You are not authenticated, please login before"
         msg1 =  " you want to create a contract"
         msg = msg0 + msg1
         return False, msg
     
-    perm, _ = permission("support")
+    perm, _ = permission("manager")
 
     if perm is False:
         msg = "You have no credentials to create a contract"
@@ -71,7 +72,7 @@ def create_contract(client_email:str, amount:int, rest:int) -> None:
         msg = "The email of the client does not exists, please check again"
         return False, msg
 
-    contract = Contract(client_id=client.id, amount=amount, rest_amount=rest)
+    contract = Contract(client_id=client.id, number=number, amount=amount, rest_amount=rest)
 
     return contract, ""
 
@@ -135,19 +136,14 @@ def get_contract(nb_contract:str):
 # create_usr(name="Aqif", email="aqif@kap.fr",
 #            password="1234glen", role="general")
 
-# create_client(user=user, full_name="Arthur H", email="arthur@piano.fr",
-#               company_name="Piano production")
-
 # create_contract(client=client, amount=2000, rest=0)
-
 
 # create_event(client=client, contract=contract, starting_date="12-12-2025",
 #                 ending_date="13-12-2025",support="Arif Teneqja",
 #                 location="LA", atendees=99, note="Bring moctails colotov")
 
 
-
-def login_usr(email:str, password) -> User or bool:
+def login_usr(email:str, password) -> User | None:
 
     try:
         user = session.query(User).filter_by(email=email,
@@ -157,14 +153,10 @@ def login_usr(email:str, password) -> User or bool:
                    "iat": now,
                    "exp": now + timedelta(minutes=45)
                    }
-
-        secret = secrets.token_hex(8)
+        secret = os.getenv('SECRET')
         token = jwt.encode(payload, key=secret, algorithm='HS256')
-
-        with open(".env", "w") as f:
-            f.write(f"SECRET={secret}\n")
+        with open("token.txt", "w") as f:
             f.write(f"TOKEN={token}\n")
-            f.write(f"user_id={user.id}\n")
         return user
     except NoResultFound:
         print("No user found with the provided email or password.")
@@ -172,12 +164,9 @@ def login_usr(email:str, password) -> User or bool:
 
 
 def disconnect() -> None:
-    load_dotenv()
     try:
-        with open(".env", "w") as f:
-            f.write(f"SECRET=A{0}\n")
+        with open("token.txt", "w") as f:
             f.write(f"TOKEN=A1.B1.C1D{1}\n")
-            f.write(f"user_id={0}\n")
         print("You have been logged out successfully.")
     except Exception as e:
         print(f"An error occurred while logging out: {e}")

@@ -5,32 +5,29 @@ from sqlalchemy.orm.exc import NoResultFound
 from dotenv import load_dotenv
 import jwt, os
 
-ENV_PATH = '.env'
-load_dotenv(dotenv_path=ENV_PATH, override=True)
-
+load_dotenv(dotenv_path='.env', override=True)
 engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
 def authenticate():
     try:
-        token = os.getenv('TOKEN')
-        secret = os.getenv('SECRET')
-        print(jwt.decode(token, key=secret, algorithms=['HS256', ]))
+        token = my_token()
+        secret = os.getenv('SECRET')      
         user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
         return user_diction
     except Exception as e:
         print(f"An error occurred while authenticating: {e}")
-        return False
+        return False# change to return None
 
 
-def permission_create_user():
+def permission_create_user():# add just user as parameter
     try:
-        token = os.getenv('TOKEN')
+        token = my_token()
         secret = os.getenv('SECRET')
         user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
         user = session.query(User).filter_by(id=user_diction.get("id")).first()
-        return True if user.role == "admin" else False
+        return user.role == "admin"
     except Exception as e:
         print(f"An error occurred while checking permissions: {e}")
         return False
@@ -38,7 +35,7 @@ def permission_create_user():
 
 def permission(role:str):
     try:
-        token = os.getenv('TOKEN')
+        token = my_token()
         secret = os.getenv('SECRET')
         user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
         user = session.query(User).filter_by(id=user_diction.get("id")).first()
@@ -48,3 +45,8 @@ def permission(role:str):
     except Exception as e:
         print(f"An error occurred while checking permissions: {e}")
         return False, None
+
+
+def my_token():
+    txt = open('token.txt').read()
+    return txt[6:len(txt)-1]
