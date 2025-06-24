@@ -63,5 +63,20 @@ def add_event(email:str, starting_date, ending_date, support:str,
         session_obj(event)
 
 
+@app.command()
+def show_cl():
+    show_clients()
+
+
+@app.command()
+def contracts():
+    show_contracts()
+
+
+@app.command()
+def events():
+    show_events()
+
+
 if __name__ == "__main__":
     app()

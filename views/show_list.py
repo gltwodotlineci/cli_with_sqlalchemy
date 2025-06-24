@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from models import User, Client, Contract, Event
+from models import Client, Contract, Event
 from authenification import authenticate, permission
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
