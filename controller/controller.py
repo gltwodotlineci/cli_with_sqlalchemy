@@ -20,15 +20,18 @@ def session_obj(obj):
 
 
 def create_user(name:str, email:str, password:str, role:str) -> None:
-    if authenticate() is False:
+    usr_dict = authenticate()
+    if usr_dict is None:
         msg0 = "You are not authenticated, please login before"
         msg1 =  " you want to create a new user"
         msg = msg0 + msg1
-        return False, msg
+        return None, msg
 
-    if permission_create_user() is False:
+    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+
+    if permission_create_user(request_usr) is False:
         msg = "You have no credentials to create a new user"
-        return False, msg
+        return None, msg
 
     user = User(name=name, email=email,
                 password=password, role=role)
@@ -37,17 +40,20 @@ def create_user(name:str, email:str, password:str, role:str) -> None:
 
 def create_client(full_name:str, email:str,
                   company_name:str) -> None:
-    if authenticate() is False:
+    usr_dict = authenticate()
+    if usr_dict is None:
         msg0 = "You are not authenticated, please login before"
         msg1 =  " you want to create a new client"
         msg = msg0 + msg1
-        return False, msg
-    
-    perm, user = permission("trade")
+        return None, msg
+
+    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+
+    perm, user = permission("trade", request_usr)
 
     if perm is False:
         msg = "You have no credentials to create a new client"
-        return False, msg
+        return None, msg
     client = Client(partner_id=user.id, full_name=full_name, email=email,
                     company_name=company_name)
 
@@ -56,21 +62,23 @@ def create_client(full_name:str, email:str,
 
 def create_contract(client_email:str, number:str, amount:int,
                     rest:int) -> None:
-    if authenticate() is False:
+    usr_dict = authenticate()
+    if usr_dict is None:
         msg0 = "You are not authenticated, please login before"
         msg1 =  " you want to create a contract"
         msg = msg0 + msg1
-        return False, msg
-    
-    perm, _ = permission("manager")
+        return None, msg
+
+    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+    perm, _ = permission("manager", request_usr)
 
     if perm is False:
         msg = "You have no credentials to create a contract"
-        return False, msg
+        return None, msg
     client = get_client(client_email)
     if client is None:
         msg = "The email of the client does not exists, please check again"
-        return False, msg
+        return None, msg
 
     contract = Contract(client_id=client.id, number=number, amount=amount, rest_amount=rest)
 
@@ -80,25 +88,27 @@ def create_contract(client_email:str, number:str, amount:int,
 def create_event(client_email:str, contract_nb:str, starting_date:str,
                  ending_date:str, support:str, location:str,
                  atendees:int, note:str):
-    if authenticate() is False:
+    usr_dict = authenticate()
+    if usr_dict is None:
         msg0 = "You are not authenticated, please login before"
         msg1 =  " you want to create an event"
         msg = msg0 + msg1
-        return False, msg
+        return None, msg
 
-    perm, _ = permission("support")
+    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+    perm, _ = permission("support", request_usr)
     client = get_client(client_email)
     contract = get_contract(contract_nb)
     if client is None:
         msg = "The email of the client does not exists, please check again"
-        return False, msg
+        return None, msg
     if contract is None:
         msg = "The contract number does not exists, please check again"
-        return False, msg
+        return None, msg
 
     if perm is False:
         msg = "You have no credentials to create an event"
-        return False, msg
+        return None, msg
     event = Event(client_id=client.id, contract_id=contract.id,
                   starting_date= starting_date, ending_date=ending_date,
                   support_contact=support, location=location,

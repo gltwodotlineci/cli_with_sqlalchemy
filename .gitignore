@@ -2,6 +2,9 @@
 token.txt
 pyvenv.cfg
 data/
+/env
+.env
+*.db
 .envrc
 __init__
 __pycache__

@@ -1,4 +1,4 @@
-from controller import login_usr, create_user, session_obj, create_client, \
+from controller.controller import login_usr, create_user, session_obj, create_client, \
     create_contract, create_event, disconnect
 from views.show_list import show_clients, show_contracts, show_events
 import typer
@@ -25,7 +25,7 @@ def add_user(name:str, email:str, password:str, role:str):
 
     usr, msg = create_user(name=name, email=email, password=password,
                               role=role)
-    if usr is False:
+    if usr is None:
         print(msg)
     else:
         session_obj(usr)
@@ -35,7 +35,7 @@ def add_user(name:str, email:str, password:str, role:str):
 def add_client(full_name:str, email:str, company_name:str):
     client, message = create_client(full_name=full_name, email=email,
                                     company_name=company_name)
-    if client is False:
+    if client is None:
         print(message)
     else:
         session_obj(client)
@@ -45,7 +45,7 @@ def add_client(full_name:str, email:str, company_name:str):
 def add_contract(email:str, number:str, amount:int, rest:int):
     contract, message = create_contract(client_email=email, number=number,
                                         amount=amount, rest=rest)
-    if contract is False:
+    if contract is None:
         print(message)
     else:
         session_obj(contract)
@@ -58,7 +58,7 @@ def add_event(email:str, starting_date, ending_date, support:str,
                                    ending_date=ending_date, support=support,
                                    location=location, atendees=atendees,
                                    note=note)
-    if event is False:
+    if event is None:
         print(message)
     else:
         session_obj(event)

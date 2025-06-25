@@ -18,27 +18,19 @@ def authenticate():
         return user_diction
     except Exception as e:
         print(f"An error occurred while authenticating: {e}")
-        return False# change to return None
+        return None
 
 
-def permission_create_user():# add just user as parameter
+def permission_create_user(user):
     try:
-        token = my_token()
-        secret = os.getenv('SECRET')
-        user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
-        user = session.query(User).filter_by(id=user_diction.get("id")).first()
         return user.role == "admin"
     except Exception as e:
         print(f"An error occurred while checking permissions: {e}")
         return False
 
 
-def permission(role:str):
+def permission(role:str, user:User):
     try:
-        token = my_token()
-        secret = os.getenv('SECRET')
-        user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
-        user = session.query(User).filter_by(id=user_diction.get("id")).first()
         if user.role == role or user.role == "admin":
             return True, user
         return False, None
