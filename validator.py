@@ -29,6 +29,14 @@ def check_email_log(value: str) -> str:
     return value
 
 
+def amount_check(value: int) -> int:
+    if value.is_integer() is False:
+        raise typer.BadParameter("Amount must be an integer.")
+    if value <= 0:
+        raise typer.BadParameter("Amount must be greater than zero.")
+    return value
+
+
 def check_existing_user(value: str) -> str:
     existing_user = session.query(User).filter_by(email=value).first()
     if existing_user:

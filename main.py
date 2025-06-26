@@ -1,7 +1,7 @@
 from controller.controller import login_usr, create_user, session_obj, create_client, \
     create_contract, create_event, disconnect
 from views.show_list import show_clients, show_contracts, show_events
-from validator import validate_role, check_valid_email, check_email_log
+from validator import validate_role, check_valid_email, check_email_log, amount_check
 
 from typing_extensions import Annotated
 import typer
@@ -46,7 +46,10 @@ def add_user(name: Annotated[str, typer.Option(prompt=True)],
 
 
 @app.command()
-def add_client(full_name:str, email:str, company_name:str):
+def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
+               email: Annotated[str, typer.Option(prompt=True,
+                                                callback=check_valid_email)],
+               company_name: Annotated[str, typer.Option(prompt=True)]):
     client, message = create_client(full_name=full_name, email=email,
                                     company_name=company_name)
     if client is None:
@@ -56,7 +59,13 @@ def add_client(full_name:str, email:str, company_name:str):
 
 
 @app.command()
-def add_contract(email:str, number:str, amount:int, rest:int):
+def add_contract(email:Annotated[str, typer.Option(prompt=True,
+                 callback=check_valid_email)],
+                 number:Annotated[str, typer.Option(prompt=True)],
+                 amount:Annotated[int, typer.Option(prompt=True,
+                                                    callback=amount_check)],
+                 rest:Annotated[int, typer.Option(prompt=True,
+                                                    callback=amount_check)]):
     contract, message = create_contract(client_email=email, number=number,
                                         amount=amount, rest=rest)
     if contract is None:
