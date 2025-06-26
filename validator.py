@@ -1,9 +1,45 @@
+from models import User
+
+from email_validator import validate_email, EmailNotValidError
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
 import typer
 
+engine = create_engine("sqlite:///data/data.db", echo=True)
+Session = sessionmaker(bind=engine)
+session = Session()
+
+def check_valid_email(value: str) -> str:
+    try:
+        validate_email(value)
+        if check_existing_user(value):
+            raise typer.BadParameter(f"Email '{value}' already exists.")
+        return value
+    except EmailNotValidError as e:
+        raise typer.BadParameter(f"Invalid email: {e}")
+
+
+def check_email_log(value: str) -> str:
+    excep_val = [";", ":", "!", "?", "#", "$", "%", "^", "&", "*", "(", ")"]
+    if any(char in value for char in excep_val):
+        raise typer.BadParameter("Email must not contain special characters")
+    if not check_existing_user(value):
+        raise typer.BadParameter(f"Email '{value}' does not exist.")
+    return value
+
+
+def check_existing_user(value: str) -> str:
+    existing_user = session.query(User).filter_by(email=value).first()
+    if existing_user:
+        return True
+    return False
+
+
 def validate_role(value:str) -> str:
-    if value not in ['admin', 'trader', 'manager', 'client']:
+    if value not in ['admin', 'trader', 'manager', 'support']:
         msg0 = "Invalid role. "
-        msg1 = "Please choose from 'admin', 'trader', 'manager', 'client'."
+        msg1 = "Please choose from 'admin', 'trader', 'manager', 'support'."
         msg = f"{msg0}{msg1}"
         raise typer.BadParameter(msg)
     return value

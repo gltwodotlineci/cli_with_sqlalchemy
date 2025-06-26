@@ -1,7 +1,7 @@
 from controller.controller import login_usr, create_user, session_obj, create_client, \
     create_contract, create_event, disconnect
 from views.show_list import show_clients, show_contracts, show_events
-from validator import validate_role
+from validator import validate_role, check_valid_email, check_email_log
 
 from typing_extensions import Annotated
 import typer
@@ -10,7 +10,10 @@ app = typer.Typer()
 
 
 @app.command()
-def login(email:str, mdp:str):
+def login(email:Annotated[str, typer.Option(prompt=True,
+                                            callback=check_email_log)],
+          mdp:Annotated[str, typer.Option(prompt=True,
+                                          hide_input=True)]):
     user = login_usr(email=email, password=mdp)
     if user is None:
         print("Incorrect Password or email. Please try again!")
@@ -25,7 +28,8 @@ def logout():
 
 @app.command()
 def add_user(name: Annotated[str, typer.Option(prompt=True)],
-             email: Annotated[str, typer.Option(prompt=True)],
+             email: Annotated[str, typer.Option(prompt=True,
+                                                callback=check_valid_email)],
              password: Annotated[str,
                                  typer.Option(prompt=True,
                                               confirmation_prompt=True,
