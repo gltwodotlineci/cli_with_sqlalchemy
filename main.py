@@ -1,6 +1,9 @@
 from controller.controller import login_usr, create_user, session_obj, create_client, \
     create_contract, create_event, disconnect
 from views.show_list import show_clients, show_contracts, show_events
+from validator import validate_role
+
+from typing_extensions import Annotated
 import typer
 
 app = typer.Typer()
@@ -21,7 +24,14 @@ def logout():
 
 
 @app.command()
-def add_user(name:str, email:str, password:str, role:str):
+def add_user(name: Annotated[str, typer.Option(prompt=True)],
+             email: Annotated[str, typer.Option(prompt=True)],
+             password: Annotated[str,
+                                 typer.Option(prompt=True,
+                                              confirmation_prompt=True,
+                                              hide_input=True)],
+             role: Annotated[str, typer.Option(prompt=True,
+                                               callback=validate_role)]):
 
     usr, msg = create_user(name=name, email=email, password=password,
                               role=role)
@@ -77,6 +87,10 @@ def contracts():
 @app.command()
 def events():
     show_events()
+
+@app.command()
+def test(name: Annotated[str, typer.Option(prompt=True)]):
+    print(f"Testing with name: {name}")
 
 
 if __name__ == "__main__":
