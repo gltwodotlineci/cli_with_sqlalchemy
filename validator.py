@@ -1,6 +1,7 @@
 from models import User
 
 from email_validator import validate_email, EmailNotValidError
+from datetime import datetime, date
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -51,3 +52,10 @@ def validate_role(value:str) -> str:
         msg = f"{msg0}{msg1}"
         raise typer.BadParameter(msg)
     return value
+
+
+def parse_date(value: str) -> date:
+    try:
+        return datetime.strptime(value, "%Y-%m-%d").date()
+    except ValueError:
+        raise typer.BadParameter("Date must be in YYYY-MM-DD format")

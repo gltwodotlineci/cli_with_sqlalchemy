@@ -1,9 +1,11 @@
 from controller.controller import login_usr, create_user, session_obj, create_client, \
     create_contract, create_event, disconnect
 from views.show_list import show_clients, show_contracts, show_events
-from validator import validate_role, check_valid_email, check_email_log, amount_check
+from validator import validate_role, check_valid_email, check_email_log, \
+    amount_check, parse_date
 
 from typing_extensions import Annotated
+from datetime import datetime, date
 import typer
 
 app = typer.Typer()
@@ -75,12 +77,24 @@ def add_contract(email:Annotated[str, typer.Option(prompt=True,
 
 
 @app.command()
-def add_event(email:str, starting_date, ending_date, support:str,
-              location:str, atendees:int, note:str):
-    event, message = create_event( email=email, starting_date=starting_date,
-                                   ending_date=ending_date, support=support,
-                                   location=location, atendees=atendees,
-                                   note=note)
+def add_event(cl_email:Annotated[str, typer.Option(prompt=True,
+                 callback=check_valid_email)],
+              contract_nb:Annotated[str, typer.Option(prompt=True)],
+              starting_date:Annotated[str, typer.Option(prompt=True,
+                                                        callback=parse_date)],
+              ending_date:Annotated[str, typer.Option(prompt=True,
+                                                        callback=parse_date)],
+              support:Annotated[str, typer.Option(prompt=True)],
+              location:Annotated[str, typer.Option(prompt=True)],
+              atendees:Annotated[int, typer.Option(prompt=True,
+                                                    callback=amount_check)],
+              note:Annotated[str, typer.Option(prompt=True)]):
+    event, message = create_event( cl_email=cl_email,
+                                  contract_id=contract_nb,
+                                  starting_date=starting_date,
+                                  ending_date=ending_date, support=support,
+                                  location=location, atendees=atendees,
+                                  note=note)
     if event is None:
         print(message)
     else:
