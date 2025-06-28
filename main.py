@@ -89,8 +89,8 @@ def add_event(cl_email:Annotated[str, typer.Option(prompt=True,
               atendees:Annotated[int, typer.Option(prompt=True,
                                                     callback=amount_check)],
               note:Annotated[str, typer.Option(prompt=True)]):
-    event, message = create_event( cl_email=cl_email,
-                                  contract_id=contract_nb,
+    event, message = create_event( client_email=cl_email,
+                                  contract_nb=contract_nb,
                                   starting_date=starting_date,
                                   ending_date=ending_date, support=support,
                                   location=location, atendees=atendees,
@@ -102,7 +102,7 @@ def add_event(cl_email:Annotated[str, typer.Option(prompt=True,
 
 
 @app.command()
-def show_cl():
+def clients():
     show_clients()
 
 
