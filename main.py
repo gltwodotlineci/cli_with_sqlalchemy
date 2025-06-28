@@ -1,6 +1,7 @@
 from controller.controller import login_usr, create_user, session_obj, create_client, \
     create_contract, create_event, disconnect
-from views.show_list import show_clients, show_contracts, show_events
+from views.show_list import show_clients, show_contracts, show_events, \
+    show_users
 from validator import validate_role, check_valid_email, check_email_log, \
     amount_check, parse_date
 
@@ -99,6 +100,11 @@ def add_event(cl_email:Annotated[str, typer.Option(prompt=True,
         print(message)
     else:
         session_obj(event)
+
+
+@app.command()
+def users():
+    show_users()
 
 
 @app.command()

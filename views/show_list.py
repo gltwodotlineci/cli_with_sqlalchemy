@@ -2,14 +2,31 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from controller.controll_show import verify_authentication_permission, \
     send_objects
-from models import Client, Contract, Event
+from models import Client, Contract, Event, User
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
+
+def show_users():
+    msg = verify_authentication_permission("the users list",
+                                           ["admin"])
+    if msg is not None:
+        print(msg)
+        return False
+    users = send_objects(User)
+    if not users:
+        print("No users found.")
+        return False
+    print("     ***     ***     *** ")
+    for user in users:
+        print(f"ID: {user.id}, Name: {user.name}, Email: {user.email}, Role: {user.role}")
+    print("     ***     ***     *** ")
+
 def show_clients():
-    msg = verify_authentication_permission("the clients list")
+    msg = verify_authentication_permission("the clients list",
+                                           ["trade", "admin"])
     if msg is not None:
         print(msg)
         return False
@@ -24,7 +41,8 @@ def show_clients():
 
 
 def show_contracts():
-    msg = verify_authentication_permission("the contracts list")
+    msg = verify_authentication_permission("the contracts list",
+                                           ["manager", "admin"])
     if msg is not None:
         print(msg)
         return False
@@ -39,7 +57,8 @@ def show_contracts():
 
 
 def show_events():
-    msg = verify_authentication_permission("the events list")
+    msg = verify_authentication_permission("the events list",
+                                           ["support", "admin"])
     if msg is not None:
         print(msg)
         return False

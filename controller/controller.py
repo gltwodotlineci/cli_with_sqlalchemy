@@ -49,7 +49,7 @@ def create_client(full_name:str, email:str,
 
     request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
 
-    perm, user = permission("trade", request_usr)
+    perm, user = permission(["trade", "admin"], request_usr)
 
     if perm is False:
         msg = "You have no credentials to create a new client"
@@ -70,7 +70,7 @@ def create_contract(client_email:str, number:str, amount:int,
         return None, msg
 
     request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission("manager", request_usr)
+    perm, _ = permission(["manager", "admin"], request_usr)
 
     if perm is False:
         msg = "You have no credentials to create a contract"
@@ -96,7 +96,7 @@ def create_event(client_email:str, contract_nb:str, starting_date:str,
         return None, msg
 
     request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission("support", request_usr)
+    perm, _ = permission(["support", "admin"], request_usr)
     client = get_client(client_email)
     contract = get_contract(contract_nb)
     if client is None:

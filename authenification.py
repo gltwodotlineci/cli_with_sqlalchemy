@@ -29,9 +29,9 @@ def permission_create_user(user):
         return False
 
 
-def permission(role:str, user:User):
+def permission(role_list: list[str], user: User):
     try:
-        if user.role == role or user.role == "admin":
+        if user.role in role_list:
             return True, user
         return False, None
     except Exception as e:

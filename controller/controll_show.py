@@ -8,12 +8,13 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-def verify_authentication_permission(type_name: str) -> str | None:
+def verify_authentication_permission(type_name: str,
+                                     role_list: list[str]) -> str | None:
     usr_dict = authenticate()
     if usr_dict is None:
         return "You are not authenticated."
     request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission("trade", request_usr)
+    perm, _ = permission(role_list, request_usr)
     if perm is False:
         return f"You have no credentials to view {type_name}."
 
