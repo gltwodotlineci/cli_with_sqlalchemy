@@ -11,6 +11,7 @@ engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
+
 def check_valid_email(value: str) -> str:
     try:
         validate_email(value)
@@ -45,7 +46,7 @@ def check_existing_user(value: str) -> str:
     return False
 
 
-def validate_role(value:str) -> str:
+def validate_role(value: str) -> str:
     if value not in ['admin', 'trader', 'manager', 'support']:
         msg0 = "Invalid role. "
         msg1 = "Please choose from 'admin', 'trader', 'manager', 'support'."

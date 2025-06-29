@@ -1,19 +1,21 @@
-from models import User, Base, Client, Contract, Event
+from models import User
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm.exc import NoResultFound
+# from sqlalchemy.orm.exc import NoResultFound
 from dotenv import load_dotenv
-import jwt, os
+import jwt
+import os
 
 load_dotenv(dotenv_path='.env', override=True)
 engine = create_engine("sqlite:///data/data.db", echo=True)
 Session = sessionmaker(bind=engine)
 session = Session()
 
+
 def authenticate():
     try:
         token = my_token()
-        secret = os.getenv('SECRET')      
+        secret = os.getenv('SECRET')
         user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
         return user_diction
     except Exception as e:

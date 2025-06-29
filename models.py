@@ -1,5 +1,6 @@
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy import Column, ForeignKey, Integer, String, Boolean, DateTime, CheckConstraint
+from sqlalchemy import Column, ForeignKey, Integer, String, Boolean, \
+	DateTime, CheckConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 
@@ -55,14 +56,11 @@ class User(Base):
 
 	id = Column(Integer, primary_key=True)
 	name = Column(String, nullable=False)
-	email = Column(String, nullable=False)
+	email = Column(String, nullable=False, unique=True)
 	password = Column(String, nullable=False)
 	role = Column(String, nullable=False)
 	clients = relationship(Client, backref="users")
 
-	__table_args__=(
-			CheckConstraint(
-					"role IN ('admin', 'manager', 'trade', 'support')",
-					name="check_user_role"
-					),
-			)
+	__table_args__ = (
+		CheckConstraint("role IN ('admin', 'manager', 'trade', 'support')",
+				  name="check_user_role"),)

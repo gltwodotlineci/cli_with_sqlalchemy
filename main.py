@@ -1,22 +1,21 @@
-from controller.controller import login_usr, create_user, session_obj, create_client, \
-    create_contract, create_event, disconnect
+from controller.controller import login_usr, create_user, session_obj, \
+     create_client, create_contract, create_event, disconnect
 from views.show_list import show_clients, show_contracts, show_events, \
     show_users
 from validator import validate_role, check_valid_email, check_email_log, \
     amount_check, parse_date
 
 from typing_extensions import Annotated
-from datetime import datetime, date
 import typer
 
 app = typer.Typer()
 
 
 @app.command()
-def login(email:Annotated[str, typer.Option(prompt=True,
-                                            callback=check_email_log)],
-          mdp:Annotated[str, typer.Option(prompt=True,
-                                          hide_input=True)]):
+def login(email: Annotated[str, typer.Option(
+    prompt=True, callback=check_email_log)],
+          mdp: Annotated[str, typer.Option(
+              prompt=True, hide_input=True)]):
     user = login_usr(email=email, password=mdp)
     if user is None:
         print("Incorrect Password or email. Please try again!")
@@ -40,8 +39,8 @@ def add_user(name: Annotated[str, typer.Option(prompt=True)],
              role: Annotated[str, typer.Option(prompt=True,
                                                callback=validate_role)]):
 
-    usr, msg = create_user(name=name, email=email, password=password,
-                              role=role)
+    usr, msg = create_user(name=name, email=email,
+                           password=password, role=role)
     if usr is None:
         print(msg)
     else:
@@ -50,8 +49,8 @@ def add_user(name: Annotated[str, typer.Option(prompt=True)],
 
 @app.command()
 def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
-               email: Annotated[str, typer.Option(prompt=True,
-                                                callback=check_valid_email)],
+               email: Annotated[str, typer.Option(
+                   prompt=True, callback=check_valid_email)],
                company_name: Annotated[str, typer.Option(prompt=True)]):
     client, message = create_client(full_name=full_name, email=email,
                                     company_name=company_name)
@@ -62,13 +61,13 @@ def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
 
 
 @app.command()
-def add_contract(email:Annotated[str, typer.Option(prompt=True,
+def add_contract(email: Annotated[str, typer.Option(prompt=True,
                  callback=check_valid_email)],
-                 number:Annotated[str, typer.Option(prompt=True)],
-                 amount:Annotated[int, typer.Option(prompt=True,
-                                                    callback=amount_check)],
-                 rest:Annotated[int, typer.Option(prompt=True,
-                                                    callback=amount_check)]):
+                 number: Annotated[str, typer.Option(prompt=True)],
+                 amount: Annotated[int, typer.Option(
+                     prompt=True, callback=amount_check)],
+                 rest: Annotated[int, typer.Option(
+                     prompt=True, callback=amount_check)]):
     contract, message = create_contract(client_email=email, number=number,
                                         amount=amount, rest=rest)
     if contract is None:
@@ -78,19 +77,19 @@ def add_contract(email:Annotated[str, typer.Option(prompt=True,
 
 
 @app.command()
-def add_event(cl_email:Annotated[str, typer.Option(prompt=True,
-                 callback=check_valid_email)],
-              contract_nb:Annotated[str, typer.Option(prompt=True)],
-              starting_date:Annotated[str, typer.Option(prompt=True,
-                                                        callback=parse_date)],
-              ending_date:Annotated[str, typer.Option(prompt=True,
-                                                        callback=parse_date)],
-              support:Annotated[str, typer.Option(prompt=True)],
-              location:Annotated[str, typer.Option(prompt=True)],
-              atendees:Annotated[int, typer.Option(prompt=True,
+def add_event(cl_email: Annotated[str, typer.Option(
+    prompt=True, callback=check_valid_email)],
+              contract_nb: Annotated[str, typer.Option(prompt=True)],
+              starting_date: Annotated[str, typer.Option(prompt=True,
+                                                         callback=parse_date)],
+              ending_date: Annotated[str, typer.Option(prompt=True,
+                                                       callback=parse_date)],
+              support: Annotated[str, typer.Option(prompt=True)],
+              location: Annotated[str, typer.Option(prompt=True)],
+              atendees: Annotated[int, typer.Option(prompt=True,
                                                     callback=amount_check)],
-              note:Annotated[str, typer.Option(prompt=True)]):
-    event, message = create_event( client_email=cl_email,
+              note: Annotated[str, typer.Option(prompt=True)]):
+    event, message = create_event(client_email=cl_email,
                                   contract_nb=contract_nb,
                                   starting_date=starting_date,
                                   ending_date=ending_date, support=support,
@@ -120,6 +119,7 @@ def contracts():
 @app.command()
 def events():
     show_events()
+
 
 @app.command()
 def test(name: Annotated[str, typer.Option(prompt=True)]):
