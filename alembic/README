@@ -1,0 +1,9 @@
+Generic single-database configuration.
+
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+from models import Base
+
+engine = create_engine("sqlite:///data.db", echo=True)
+Base.metadata.create_all(engine)
