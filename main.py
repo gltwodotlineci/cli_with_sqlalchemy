@@ -84,7 +84,8 @@ def add_event(cl_email: Annotated[str, typer.Option(
                                                          callback=parse_date)],
               ending_date: Annotated[str, typer.Option(prompt=True,
                                                        callback=parse_date)],
-              support: Annotated[str, typer.Option(prompt=True)],
+              support_email: Annotated[str, typer.Option(
+                  prompt=True, callback=check_email_log)],
               location: Annotated[str, typer.Option(prompt=True)],
               atendees: Annotated[int, typer.Option(prompt=True,
                                                     callback=amount_check)],
@@ -92,7 +93,8 @@ def add_event(cl_email: Annotated[str, typer.Option(
     event, message = create_event(client_email=cl_email,
                                   contract_nb=contract_nb,
                                   starting_date=starting_date,
-                                  ending_date=ending_date, support=support,
+                                  ending_date=ending_date,
+                                  support_email=support_email,
                                   location=location, atendees=atendees,
                                   note=note)
     if event is None:

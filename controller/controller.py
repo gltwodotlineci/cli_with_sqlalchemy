@@ -1,6 +1,7 @@
 from models import User, Client, Contract, Event
 from authenification import authenticate, permission_create_user, \
     permission
+from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.orm.exc import NoResultFound
@@ -88,7 +89,7 @@ def create_contract(client_email: str, number: str, amount: int,
 
 
 def create_event(client_email: str, contract_nb: str, starting_date: str,
-                 ending_date: str, support: str, location: str,
+                 ending_date: str, support_email: str, location: str,
                  atendees: int, note: str):
     usr_dict = authenticate()
     if usr_dict is None:
@@ -98,22 +99,27 @@ def create_event(client_email: str, contract_nb: str, starting_date: str,
         return None, msg
 
     request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission(["support", "admin"], request_usr)
+    perm, _ = permission(["trade", "admin"], request_usr)
     client = get_client(client_email)
     contract = get_contract(contract_nb)
+    support = valid_user_support(support_email)
+
     if client is None:
         msg = "The email of the client does not exists, please check again"
         return None, msg
     if contract is None:
         msg = "The contract number does not exists, please check again"
         return None, msg
-
+    if support is None:
+        msg = "The email of the support does not exist or its user is not"
+        msg += " a support user, please check again"
+        return None, msg
     if perm is False:
         msg = "You have no credentials to create an event"
         return None, msg
     event = Event(client_id=client.id, contract_id=contract.id,
                   starting_date=starting_date, ending_date=ending_date,
-                  support_contact=support, location=location,
+                  user_id=support.id, location=location,
                   atendees=atendees, note=note)
     return event, ""
 

@@ -13,9 +13,9 @@ class Event(Base):
 	id = Column(Integer, primary_key=True)
 	client_id = Column(Integer, ForeignKey('client.id'))
 	contract_id = Column(Integer, ForeignKey('contract.id'))
+	user_id = Column(Integer, ForeignKey('user.id'))
 	starting_date = Column(DateTime, nullable=False)
 	ending_date = Column(DateTime, nullable=False)
-	support_contact = Column(String)
 	location = Column(String, nullable=False)
 	atendees = Column(Integer, nullable=False)
 	note = Column(String)
@@ -51,6 +51,7 @@ class Client(Base):
 	events = relationship(Event, backref="client_evs")
 	user = relationship('User')
 
+
 class User(Base):
 	__tablename__ = 'user'
 
@@ -60,6 +61,7 @@ class User(Base):
 	password = Column(String, nullable=False)
 	role = Column(String, nullable=False)
 	clients = relationship(Client, backref="users")
+	events = relationship(Event, backref="event_supports")
 
 	__table_args__ = (
 		CheckConstraint("role IN ('admin', 'manager', 'trade', 'support')",
