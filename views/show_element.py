@@ -1,0 +1,76 @@
+from controller.controller import verify_authentication_permission
+from controller.controll_show import get_object
+from models import User
+
+def show_user(user_id):
+    """
+    Display a specific user by their ID.
+    """
+    msg = verify_authentication_permission("the users list",
+                                           ["admin"])
+    if msg is not None:
+        print(msg)
+        return False
+    user = get_object(User, user_id, ref_field="id")
+    if not user:
+        print(f"No user found with ID {user_id}.")
+        return False
+    print("     ***     ***     *** ")
+    m1 = f"ID: {user.id}, Name: {user.name}, Email: {user.email}"
+    m2 = f", Role: {user.role}"
+    print(f"{m1} {m2}")
+    print("     ***     ***     *** ")
+    return True
+
+
+def show_client(client_email):
+    """
+    Display a specific client by their email.
+    """
+    msg = verify_authentication_permission("the clients list",
+                                           ["trade", "admin"])
+    if msg is not None:
+        print(msg)
+        return False
+    client = get_object(User, client_email, ref_field="email")
+    if not client:
+        print(f"No client found with email {client_email}.")
+        return False
+    print("     ***     ***     *** ")
+    m1 = f"ID: {client.id}, Name: {client.full_name}, Email: {client.email}"
+    m2 = f", Company: {client.company_name}"
+    print(f"{m1} {m2}")
+    print("     ***     ***     *** ")
+    return True
+
+
+def show_contract(contract_nb):
+    """
+    Display a specific contract by its number.
+    """
+    msg = verify_authentication_permission("the contracts list",
+                                           ["manager", "admin"])
+    if msg is not None:
+        print(msg)
+        return False
+    contract = get_object(User, contract_nb, ref_field="number")
+    if not contract:
+        print(f"No contract found with number {contract_nb}.")
+        return False
+    print("     ***     ***     *** ")
+    m1 = f"ID: {contract.id}, Client Name: {contract.client.full_name}, "
+    m2 = f"Contract Number: {contract.number}, Amount: {contract.amount}"
+    print(f"{m1} {m2}")
+    print("     ***     ***     *** ")
+    return True
+
+
+def show_event(event_id: int):
+    """
+    Display a specific event by its ID.
+    """
+    msg = verify_authentication_permission("the events list",
+                                           ["trade", "support", "admin"])
+    if msg is not None:
+        print(msg)
+        return False
