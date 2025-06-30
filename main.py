@@ -6,7 +6,8 @@ from validator import validate_role, check_valid_email, check_email_log, \
     amount_check, parse_date
 from views.show_element import show_user, show_client, show_contract, \
     show_event
-
+from views.show_my_objects import show_my_clients, show_my_contracts, \
+    show_my_events
 
 from typing_extensions import Annotated
 import typer
@@ -154,6 +155,24 @@ def contract(contract_nb: Annotated[str, typer.Option(prompt=True)]):
 def event(event_id: Annotated[int, typer.Option(prompt=True)]):
     if not show_event(event_id):
         print(f"No event found with ID {event_id}.")
+
+
+@app.command()
+def my_clients():
+    if not show_my_clients():
+        print("You have no clients.")
+
+
+@app.command()
+def my_contracts():
+    if not show_my_contracts():
+        print("You have no contracts.")
+
+
+@app.command()
+def my_events():
+    if not show_my_events():
+        print("You have no events.")
 
 
 if __name__ == "__main__":
