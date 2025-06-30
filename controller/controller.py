@@ -99,7 +99,7 @@ def create_event(client_email: str, contract_nb: str, starting_date: str,
         return None, msg
 
     request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission(["trade", "admin"], request_usr)
+    perm, _ = permission(["trade", "admin", "support"], request_usr)
     client = get_client(client_email)
     contract = get_contract(contract_nb)
     support = valid_user_support(support_email)
