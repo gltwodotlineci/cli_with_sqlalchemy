@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from controller.controll_show import verify_authentication_permission, \
-    send_objects
+    get_objects
 from models import Client, Contract, Event, User
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
@@ -15,7 +15,7 @@ def show_users():
     if msg is not None:
         print(msg)
         return False
-    users = send_objects(User)
+    users = get_objects(User)
     if not users:
         print("No users found.")
         return False
@@ -33,7 +33,7 @@ def show_clients():
     if msg is not None:
         print(msg)
         return False
-    clients = send_objects(Client)
+    clients = get_objects(Client)
     if not clients:
         print("No clients found.")
         return False
@@ -51,7 +51,7 @@ def show_contracts():
     if msg is not None:
         print(msg)
         return False
-    contracts = send_objects(Contract)
+    contracts = get_objects(Contract)
     if not contracts:
         print("No contracts found.")
         return False
@@ -70,11 +70,11 @@ def show_contracts():
 
 def show_events():
     msg = verify_authentication_permission("the events list",
-                                           ["support", "admin"])
+                                           ["trade", "support", "admin"])
     if msg is not None:
         print(msg)
         return False
-    events = send_objects(Event)
+    events = get_objects(Event)
     if not events:
         print("No events found.")
         return False

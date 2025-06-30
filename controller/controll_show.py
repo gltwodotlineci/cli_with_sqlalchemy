@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from models import User
+from models import User, Client, Contract, Event
 from authenification import authenticate, permission
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
@@ -10,14 +10,55 @@ session = Session()
 
 def verify_authentication_permission(type_name: str,
                                      role_list: list[str]) -> str | None:
-    usr_dict = authenticate()
-    if usr_dict is None:
-        return "You are not authenticated."
-    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+    request_usr, msg = get_actual_user()
+    if msg is not None:
+        return msg
     perm, _ = permission(role_list, request_usr)
     if perm is False:
         return f"You have no credentials to view {type_name}."
 
 
-def send_objects(obj_model):
+def get_objects(obj_model):
     return session.query(obj_model).all()
+
+
+def get_object(obj_model, obj_ref: int | str, ref_field: str = "id"):
+    obj = session.query(obj_model).filter_by(**{ref_field: obj_ref}).first()
+    if obj is None:
+        return f"No {obj_model.__name__} found with {ref_field} {obj_ref}."
+    return obj
+
+
+def get_my_clients_or_events(obj_model):
+    """
+    Returns the clients and events associated with the logged-in user.
+    """
+    request_usr, msg = get_actual_user()
+    if msg is not None:
+        return msg
+    return session.query(obj_model).filter_by(user_id=request_usr.id).all()
+
+
+def get_my_contracts():
+    """
+    Returns the contracts associated with the logged-in user.
+    """
+    clients = get_my_clients_or_events(Client)
+    if not clients:
+        return "You have no clients."
+    contracts = []
+    for client in clients:
+        client_contracts = session.query(Contract).filter_by(client_id=client.id).all()
+        contracts.extend(client_contracts)
+    return contracts
+
+
+def get_actual_user():
+    """
+    Returns the currently authenticated user.
+    """
+    usr_dict = authenticate()
+    if usr_dict is None:
+        return None, "You are not authenticated."
+    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+    return request_usr, None
