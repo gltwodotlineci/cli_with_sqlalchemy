@@ -10,6 +10,10 @@ session = Session()
 
 
 def show_users():
+    """
+    Display a list of all users in the system.
+    This function requires the user to have admin permissions.
+    """
     msg = verify_authentication_permission("the users list",
                                            ["admin"])
     if msg is not None:
@@ -55,16 +59,13 @@ def show_contracts():
     if not contracts:
         print("No contracts found.")
         return False
+    print(" ")
     print("     ***     ***     *** ")
     for contract in contracts:
-        msg0 = f"ID: {contract.id}, Client Name: "
-        msg1 = f" {contract.client.full_name}, Amount: {contract.amount},"
-        msg2 = f" Rest Amount: {contract.rest_amount}, Starting Date: "
-        m3 = f"{contract.starting_date}, Ending Date: {contract.ending_date}"
-        print(f"{msg0} {msg1} {msg2} {m3}")
-        m2_0 = f"NB: {contract.number}, Client Name: "
-        m2_1 = f"{contract.client.full_name}, Amount: {contract.amount},"
-        print(f"{m2_0} {m2_1}, Rest Amount: {contract.rest_amount}")
+        msg0 = f"ID: {contract.id}, Client Name: {contract.client.full_name}"
+        msg1 = f"Nb: {contract.number}, Amount: {contract.amount},"
+        msg2 = f" Rest Amount: {contract.rest_amount}"
+        print(f"{msg0} {msg1} {msg2}")
     print("     ***     ***     *** ")
 
 
@@ -83,7 +84,8 @@ def show_events():
         msg0 = f"ID: {event.id}, Client Name: {event.client.full_name},"
         msg1 = f"Starting Date: {event.starting_date}, Ending Date:"
         msg2 = f"{event.ending_date}, Support Contact:"
-        msg3 = f"{event.support_contact}, Location: {event.location},"
+        msg3 = f"{event.user.email}, Location: {event.location},"
         msg4 = f"Attendees: {event.atendees}, Note: {event.note}"
         print(f"{msg0} {msg1} {msg2} {msg3} {msg4}")
+        print()
     print("     ***     ***     *** ")

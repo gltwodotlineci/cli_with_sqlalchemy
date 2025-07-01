@@ -21,6 +21,7 @@ class Event(Base):
 	note = Column(String)
 	client = relationship('Client')
 	contract = relationship('Contract')
+	user = relationship('User')
 
 
 class Contract(Base):

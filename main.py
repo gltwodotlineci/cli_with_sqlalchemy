@@ -65,15 +65,16 @@ def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
 
 
 @app.command()
-def add_contract(email: Annotated[str, typer.Option(prompt=True,
+def add_contract(client_email: Annotated[str, typer.Option(prompt=True,
                  callback=check_valid_email)],
                  number: Annotated[str, typer.Option(prompt=True)],
                  amount: Annotated[int, typer.Option(
                      prompt=True, callback=amount_check)],
                  rest: Annotated[int, typer.Option(
                      prompt=True, callback=amount_check)]):
-    contract, message = create_contract(client_email=email, number=number,
-                                        amount=amount, rest=rest)
+    contract, message = create_contract(client_email=client_email,
+                                        number=number, amount=amount,
+                                        rest=rest)
     if contract is None:
         print(message)
     else:

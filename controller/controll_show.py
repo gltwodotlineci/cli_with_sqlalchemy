@@ -1,6 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from models import User, Client, Contract, Event
+from models import User, Client, Contract
 from authenification import authenticate, permission
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
@@ -23,10 +23,7 @@ def get_objects(obj_model):
 
 
 def get_object(obj_model, obj_ref: int | str, ref_field: str = "id"):
-    obj = session.query(obj_model).filter_by(**{ref_field: obj_ref}).first()
-    if obj is None:
-        return f"No {obj_model.__name__} found with {ref_field} {obj_ref}."
-    return obj
+    return session.query(obj_model).filter_by(**{ref_field: obj_ref}).first()
 
 
 def get_my_clients_or_events(obj_model):

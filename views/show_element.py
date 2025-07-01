@@ -1,6 +1,6 @@
-from controller.controller import verify_authentication_permission
+from controller.controll_show import verify_authentication_permission
 from controller.controll_show import get_object
-from models import User
+from models import User, Client, Contract
 
 def show_user(user_id):
     """
@@ -32,8 +32,8 @@ def show_client(client_email):
     if msg is not None:
         print(msg)
         return False
-    client = get_object(User, client_email, ref_field="email")
-    if not client:
+    client = get_object(Client, client_email, ref_field="email")
+    if client is None:
         print(f"No client found with email {client_email}.")
         return False
     print("     ***     ***     *** ")
@@ -53,7 +53,7 @@ def show_contract(contract_nb):
     if msg is not None:
         print(msg)
         return False
-    contract = get_object(User, contract_nb, ref_field="number")
+    contract = get_object(Contract, contract_nb, ref_field="number")
     if not contract:
         print(f"No contract found with number {contract_nb}.")
         return False

@@ -47,9 +47,9 @@ def check_existing_user(value: str) -> str:
 
 
 def validate_role(value: str) -> str:
-    if value not in ['admin', 'trader', 'manager', 'support']:
+    if value not in ['admin', 'trade', 'manager', 'support']:
         msg0 = "Invalid role. "
-        msg1 = "Please choose from 'admin', 'trader', 'manager', 'support'."
+        msg1 = "Please choose from 'admin', 'trade', 'manager', 'support'."
         msg = f"{msg0}{msg1}"
         raise typer.BadParameter(msg)
     return value
