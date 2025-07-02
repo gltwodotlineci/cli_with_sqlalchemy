@@ -7,10 +7,19 @@ from sqlalchemy.orm import sessionmaker
 from datetime import datetime, timezone, timedelta
 import jwt
 import os
+import logging
 from dotenv import load_dotenv
 
+# Get the SQLAlchemy engine logger
+import logging
+for name in ['sqlalchemy', 'sqlalchemy.engine', 'sqlalchemy.pool', 'sqlalchemy.dialects']:
+    logging.getLogger(name).setLevel(logging.WARNING)
+
 load_dotenv(dotenv_path='.env', override=True)
-engine = create_engine("sqlite:///data/data.db", echo=True)
+engine = create_engine("sqlite:///data/data.db", echo=False)
+with engine.connect() as conn:
+    print(f"\n" *2)
+
 Session = sessionmaker(bind=engine)
 session = Session()
 
@@ -145,6 +154,7 @@ def get_contract(nb_contract: str):
 def login_usr(email: str, password) -> User | None:
 
     try:
+        print(f"\n"*4)
         user = session.query(User).filter_by(email=email,
                                              password=password).first()
         now = datetime.now(timezone.utc)

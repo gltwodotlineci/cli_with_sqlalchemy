@@ -3,7 +3,7 @@ from sqlalchemy.orm import sessionmaker
 from models import User, Client, Contract
 from authenification import authenticate, permission
 
-engine = create_engine("sqlite:///data/data.db", echo=True)
+engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)
 session = Session()
 

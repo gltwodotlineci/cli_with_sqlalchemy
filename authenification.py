@@ -7,7 +7,7 @@ import jwt
 import os
 
 load_dotenv(dotenv_path='.env', override=True)
-engine = create_engine("sqlite:///data/data.db", echo=True)
+engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)
 session = Session()
 

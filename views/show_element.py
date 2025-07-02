@@ -1,17 +1,17 @@
-from controller.controll_show import verify_authentication_permission
-from controller.controll_show import get_object
+from controller.controll_show import get_object, call_auth_permission
 from models import User, Client, Contract, Event
 
 
+@call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
     """
     Display a specific user by their ID.
     """
-    msg = verify_authentication_permission("the users list",
-                                           ["admin"])
-    if msg is not None:
-        print(msg)
-        return False
+    # msg = verify_authentication_permission("the users list",
+    #                                        ["admin"])
+    # if msg is not None:
+    #     print(msg)
+    #     return False
     user = get_object(User, user_id, ref_field="id")
     if not user:
         print(f"No user found with ID {user_id}.")
@@ -24,15 +24,16 @@ def show_user(user_id):
     return True
 
 
+@call_auth_permission("your clients list", ["trade", "admin"])
 def show_client(client_email):
     """
     Display a specific client by their email.
     """
-    msg = verify_authentication_permission("the clients list",
-                                           ["trade", "admin"])
-    if msg is not None:
-        print(msg)
-        return False
+    # msg = verify_authentication_permission("the clients list",
+    #                                        ["trade", "admin"])
+    # if msg is not None:
+    #     print(msg)
+    #     return False
     client = get_object(Client, client_email, ref_field="email")
     if client is None:
         print(f"No client found with email {client_email}.")
@@ -45,15 +46,11 @@ def show_client(client_email):
     return True
 
 
+@call_auth_permission("the contracts list", ["manager", "admin"])
 def show_contract(contract_nb):
     """
     Display a specific contract by its number.
     """
-    msg = verify_authentication_permission("the contracts list",
-                                           ["manager", "admin"])
-    if msg is not None:
-        print(msg)
-        return False
     contract = get_object(Contract, contract_nb, ref_field="number")
     if not contract:
         print(f"No contract found with number {contract_nb}.")
@@ -66,15 +63,11 @@ def show_contract(contract_nb):
     return True
 
 
+@call_auth_permission("the events list", ["trade", "support", "admin"])
 def show_event(event_id: int):
     """
     Display a specific event by its ID.
     """
-    msg = verify_authentication_permission("the events list",
-                                           ["trade", "support", "admin"])
-    if msg is not None:
-        print(msg)
-        return False
     event = get_object(Event, event_id, ref_field="id")
     if not event:
         print(f"No event found with ID {event_id}.")
