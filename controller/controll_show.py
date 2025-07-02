@@ -63,7 +63,8 @@ def get_my_contracts():
         return "You have no clients."
     contracts = []
     for client in clients:
-        client_contracts = session.query(Contract).filter_by(client_id=client.id).all()
+        client_contracts = session.query(Contract).filter_by(
+            client_id=client.id).all()
         contracts.extend(client_contracts)
     return contracts
 

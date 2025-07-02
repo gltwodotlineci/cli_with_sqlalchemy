@@ -4,7 +4,6 @@ from authenification import authenticate, permission_create_user, \
 from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from sqlalchemy.orm.exc import NoResultFound
 from datetime import datetime, timezone, timedelta
 import jwt
 import os
@@ -159,7 +158,7 @@ def login_usr(email: str, password) -> User | None:
             f.write(f"TOKEN={token}\n")
         return user
     except Exception as e:
-        print("No user found with the provided email or password.")
+        print(f"No user found with the provided email or password: {e}")
         return None
 
 

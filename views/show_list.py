@@ -1,7 +1,6 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from controller.controll_show import verify_authentication_permission, \
-    get_objects, call_auth_permission
+from controller.controll_show import get_objects, call_auth_permission
 from models import Client, Contract, Event, User
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
@@ -32,11 +31,6 @@ def show_clients():
     """
     Display a list of all clients in the system.
     """
-    # msg = verify_authentication_permission("the clients list",
-    #                                        ["trade", "admin"])
-    # if msg is not None:
-    #     print(msg)
-    #     return False
     clients = get_objects(Client)
     if not clients:
         print("No clients found.")
@@ -66,6 +60,7 @@ def show_contracts():
         msg2 = f" Rest Amount: {contract.rest_amount}"
         print(f"{msg0} {msg1} {msg2}")
     print("     ***     ***     *** ")
+
 
 @call_auth_permission("the events list", ["trade", "support", "admin"])
 def show_events():

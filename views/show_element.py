@@ -2,6 +2,7 @@ from controller.controll_show import verify_authentication_permission
 from controller.controll_show import get_object
 from models import User, Client, Contract, Event
 
+
 def show_user(user_id):
     """
     Display a specific user by their ID.
@@ -80,9 +81,10 @@ def show_event(event_id: int):
         return False
     print("     ***     ***     *** ")
     m1 = f"ID: {event.id}, Client Name: {event.client.full_name},"
-    m2 = f"Starting Date: {event.starting_date}, Ending Date: {event.ending_date}"
-    m3 = f", Support Contact: {event.user.email}, Location: {event.location},"
-    m4 = f"Attendees: {event.atendees}, Note: {event.note}"
-    print(f"{m1} {m2} {m3} {m4}")
+    m2 = f"Starting Date: {event.starting_date}, Ending Date: "
+    m3 = f"{event.ending_date}, Support Contact: {event.user.email}, Location"
+    m4 = f" : {event.location}, Attendees: {event.atendees},"
+    m5 = f" Note: {event.note}"
+    print(f"{m1} {m2} {m3} {m4} {m5}")
     print("     ***     ***     *** ")
     return True

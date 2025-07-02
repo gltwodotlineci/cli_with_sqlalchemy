@@ -1,5 +1,5 @@
 from models import Client, Event
-from controller.controll_show import verify_authentication_permission, get_objects
+from controller.controll_show import verify_authentication_permission
 from controller.controll_show import get_my_clients_or_events, get_my_contracts
 
 
@@ -7,7 +7,8 @@ def show_my_clients():
     """
     Display the clients associated with the logged-in user.
     """
-    msg = verify_authentication_permission("your clients list", ["trade", "admin"])
+    msg = verify_authentication_permission("your clients list",
+                                           ["trade", "admin"])
     if msg is not None:
         print(msg)
         return False
@@ -28,7 +29,8 @@ def show_my_contracts():
     """
     Display the contracts associated with the logged-in user.
     """
-    msg = verify_authentication_permission("your contracts list", ["manager", "admin"])
+    msg = verify_authentication_permission("your contracts list",
+                                           ["manager", "admin"])
     if msg is not None:
         print(msg)
         return False
@@ -39,8 +41,9 @@ def show_my_contracts():
     print("     ***     ***     *** ")
     for contract in contracts:
         m1 = f"ID: {contract.id}, Client Name: {contract.client.full_name}, "
-        m2 = f"Number: {contract.number}, Amount: {contract.amount}, Rest: {contract.rest}"
-        print(f"{m1} {m2}")
+        m2 = f"Number: {contract.number}, Amount: {contract.amount},"
+        m3 = f" Rest Amount: {contract.rest_amount}"
+        print(f"{m1} {m2} {m3}")
     print("     ***     ***     *** ")
     return True
 
@@ -49,7 +52,8 @@ def show_my_events():
     """
     Display the events associated with the logged-in user.
     """
-    msg = verify_authentication_permission("your events list", ["trade", "admin"])
+    msg = verify_authentication_permission("your events list",
+                                           ["trade", "admin"])
     if msg is not None:
         print(msg)
         return False

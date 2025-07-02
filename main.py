@@ -140,8 +140,9 @@ def user(user_id: Annotated[int, typer.Option(prompt=True)]):
 
 
 @app.command()
-def client(client_email: Annotated[str, typer.Option(prompt=True,
-                                                  callback=check_valid_email)]):
+def client(client_email: Annotated[str,
+                                   typer.Option(prompt=True,
+                                                callback=check_valid_email)]):
     if not show_client(client_email):
         print(f"No client found with email {client_email}.")
 

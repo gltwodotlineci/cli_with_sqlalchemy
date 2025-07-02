@@ -31,7 +31,8 @@ def check_email_log(value: str) -> str:
 
 def check_password(value: str) -> str:
     if len(value) < 3:
-        raise typer.BadParameter("Password must be at least 3 characters long.")
+        msg = "Password must be at least 3 characters long."
+        raise typer.BadParameter(msg)
     return value
 
 
@@ -64,6 +65,7 @@ def parse_date(value: str) -> date:
         return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError:
         raise typer.BadParameter("Date must be in YYYY-MM-DD format")
+
 
 def valid_user_support(value: str) -> User:
     check_email_log(value)

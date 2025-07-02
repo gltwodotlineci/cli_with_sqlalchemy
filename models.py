@@ -65,5 +65,8 @@ class User(Base):
 	events = relationship(Event, backref="event_supports")
 
 	__table_args__ = (
-		CheckConstraint("role IN ('admin', 'manager', 'trade', 'support')",
-				  name="check_user_role"),)
+		CheckConstraint(
+			"role IN ('admin', 'manager', 'trade', 'support')",
+			name="check_user_role"
+		),
+	)
