@@ -1,6 +1,6 @@
 from controller.controll_show import verify_authentication_permission
 from controller.controll_show import get_object
-from models import User, Client, Contract
+from models import User, Client, Contract, Event
 
 def show_user(user_id):
     """
@@ -74,3 +74,15 @@ def show_event(event_id: int):
     if msg is not None:
         print(msg)
         return False
+    event = get_object(Event, event_id, ref_field="id")
+    if not event:
+        print(f"No event found with ID {event_id}.")
+        return False
+    print("     ***     ***     *** ")
+    m1 = f"ID: {event.id}, Client Name: {event.client.full_name},"
+    m2 = f"Starting Date: {event.starting_date}, Ending Date: {event.ending_date}"
+    m3 = f", Support Contact: {event.user.email}, Location: {event.location},"
+    m4 = f"Attendees: {event.atendees}, Note: {event.note}"
+    print(f"{m1} {m2} {m3} {m4}")
+    print("     ***     ***     *** ")
+    return True

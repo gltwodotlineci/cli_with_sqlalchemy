@@ -18,6 +18,24 @@ def verify_authentication_permission(type_name: str,
         return f"You have no credentials to view {type_name}."
 
 
+def call_auth_permission(type_name: str, roles: list[str]):
+    """
+    Decorator to call authentication and permission checks
+    """
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            msg = verify_authentication_permission(type_name=type_name,
+                                                   role_list=roles)
+            if msg is not None:
+                print(msg)
+                return False
+
+            return func(*args, **kwargs)
+        return wrapper
+
+    return decorator
+
+
 def get_objects(obj_model):
     return session.query(obj_model).all()
 

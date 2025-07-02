@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from controller.controll_show import verify_authentication_permission, \
-    get_objects
+    get_objects, call_auth_permission
 from models import Client, Contract, Event, User
 
 engine = create_engine("sqlite:///data/data.db", echo=True)
@@ -9,16 +9,12 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
+@call_auth_permission("the users list", ["admin"])
 def show_users():
     """
     Display a list of all users in the system.
     This function requires the user to have admin permissions.
     """
-    msg = verify_authentication_permission("the users list",
-                                           ["admin"])
-    if msg is not None:
-        print(msg)
-        return False
     users = get_objects(User)
     if not users:
         print("No users found.")
@@ -31,12 +27,16 @@ def show_users():
     print("     ***     ***     *** ")
 
 
+@call_auth_permission("the clients list", ["trade", "admin"])
 def show_clients():
-    msg = verify_authentication_permission("the clients list",
-                                           ["trade", "admin"])
-    if msg is not None:
-        print(msg)
-        return False
+    """
+    Display a list of all clients in the system.
+    """
+    # msg = verify_authentication_permission("the clients list",
+    #                                        ["trade", "admin"])
+    # if msg is not None:
+    #     print(msg)
+    #     return False
     clients = get_objects(Client)
     if not clients:
         print("No clients found.")
@@ -49,12 +49,11 @@ def show_clients():
     print("     ***     ***     *** ")
 
 
+@call_auth_permission("the contracts list", ["manager", "admin"])
 def show_contracts():
-    msg = verify_authentication_permission("the contracts list",
-                                           ["manager", "admin"])
-    if msg is not None:
-        print(msg)
-        return False
+    """
+    Display a list of all contracts in the system.
+    """
     contracts = get_objects(Contract)
     if not contracts:
         print("No contracts found.")
@@ -68,13 +67,11 @@ def show_contracts():
         print(f"{msg0} {msg1} {msg2}")
     print("     ***     ***     *** ")
 
-
+@call_auth_permission("the events list", ["trade", "support", "admin"])
 def show_events():
-    msg = verify_authentication_permission("the events list",
-                                           ["trade", "support", "admin"])
-    if msg is not None:
-        print(msg)
-        return False
+    """
+    Display a list of all events in the system.
+    """
     events = get_objects(Event)
     if not events:
         print("No events found.")
