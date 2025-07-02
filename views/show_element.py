@@ -1,6 +1,13 @@
 from controller.controll_show import get_object, call_auth_permission
 from models import User, Client, Contract, Event
+import sentry_sdk
 
+sentry_sdk.init(
+    dsn="https://a740a4400527f2aa11ab2c38dea0d88f@o4509600772194305.ingest.de.sentry.io/4509600775471184",
+    # Add data like request headers and IP for users,
+    # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
+    send_default_pii=True,
+)
 
 @call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
