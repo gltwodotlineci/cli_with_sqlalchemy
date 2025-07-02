@@ -26,8 +26,12 @@ def check_email_log(value: str) -> str:
     excep_val = [";", ":", "!", "?", "#", "$", "%", "^", "&", "*", "(", ")"]
     if any(char in value for char in excep_val):
         raise typer.BadParameter("Email must not contain special characters")
-    if not check_existing_user(value):
-        raise typer.BadParameter(f"Email '{value}' does not exist.")
+    return value
+
+
+def check_password(value: str) -> str:
+    if len(value) < 3:
+        raise typer.BadParameter("Password must be at least 3 characters long.")
     return value
 
 

@@ -3,7 +3,7 @@ from controller.controller import login_usr, create_user, session_obj, \
 from views.show_list import show_clients, show_contracts, show_events, \
     show_users
 from validator import validate_role, check_valid_email, check_email_log, \
-    amount_check, parse_date
+    amount_check, parse_date, check_password
 from views.show_element import show_user, show_client, show_contract, \
     show_event
 from views.show_my_objects import show_my_clients, show_my_contracts, \
@@ -19,7 +19,7 @@ app = typer.Typer()
 def login(email: Annotated[str, typer.Option(
     prompt=True, callback=check_email_log)],
           mdp: Annotated[str, typer.Option(
-              prompt=True, hide_input=True)]):
+              prompt=True, hide_input=True, callback=check_password)]):
     user = login_usr(email=email, password=mdp)
     if user is None:
         print("Incorrect Password or email. Please try again!")

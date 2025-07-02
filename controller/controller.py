@@ -158,7 +158,7 @@ def login_usr(email: str, password) -> User | None:
         with open("token.txt", "w") as f:
             f.write(f"TOKEN={token}\n")
         return user
-    except NoResultFound:
+    except Exception as e:
         print("No user found with the provided email or password.")
         return None
 
