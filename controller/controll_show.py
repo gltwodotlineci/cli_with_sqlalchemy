@@ -4,6 +4,7 @@ from models import User, Client, Contract
 from authenification import authenticate, permission
 from sqlalchemy.exc import SAWarning
 import warnings
+import typer
 
 warnings.filterwarnings("ignore", category=SAWarning)
 
@@ -38,6 +39,19 @@ def call_auth_permission(type_name: str, roles: list[str]):
         return wrapper
 
     return decorator
+
+
+def verify_user(role: str, obj: str):
+    def callback(r: str):
+        request_user, msg = get_actual_user()
+        if msg is not None:
+            typer.echo("Sorry you are not authenticated")
+            raise typer.Exit(code=1)
+        if request_user.role not in role:
+            typer.echo(f"No credentioals to create a {obj}")
+            raise typer.Exit(code=1)
+        return r
+    return callback
 
 
 def get_objects(obj_model):

@@ -1,5 +1,6 @@
 from controller.controller import login_usr, create_user, session_obj, \
      create_client, create_contract, create_event, disconnect
+from controller.controll_show import verify_user
 from views.show_list import show_clients, show_contracts, show_events, \
     show_users
 from validator import validate_role, check_valid_email, check_email_log, \
@@ -44,7 +45,11 @@ def logout():
 
 
 @app.command()
-def add_user(name: Annotated[str, typer.Option(prompt=True)],
+def add_user(user: Annotated[str,
+                             typer.Option(prompt="Are authenticated",
+                                          callback=verify_user(
+                                              ['admin'], 'user'))],
+             name: Annotated[str, typer.Option(prompt=True)],
              email: Annotated[str, typer.Option(prompt=True,
                                                 callback=check_valid_email)],
              password: Annotated[str,
@@ -53,7 +58,6 @@ def add_user(name: Annotated[str, typer.Option(prompt=True)],
                                               hide_input=True)],
              role: Annotated[str, typer.Option(prompt=True,
                                                callback=validate_role)]):
-
     usr, msg = create_user(name=name, email=email,
                            password=password, role=role)
     if usr is None:
@@ -63,7 +67,10 @@ def add_user(name: Annotated[str, typer.Option(prompt=True)],
 
 
 @app.command()
-def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
+def add_client(user: Annotated[str, typer.Option(
+    prompt="Are authenticated",
+    callback=verify_user(["trade", "admin"], 'client'))],
+               full_name: Annotated[str, typer.Option(prompt=True,)],
                email: Annotated[str, typer.Option(
                    prompt=True, callback=check_valid_email)],
                company_name: Annotated[str, typer.Option(prompt=True)]):
@@ -76,8 +83,11 @@ def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
 
 
 @app.command()
-def add_contract(client_email: Annotated[str, typer.Option(prompt=True,
-                 callback=check_valid_email)],
+def add_contract(user: Annotated[str, typer.Option(
+    prompt="Are authenticated",
+    callback=verify_user(["manager", "admin"], 'contract'))],
+                 client_email: Annotated[str, typer.Option(
+                     prompt=True, callback=check_valid_email)],
                  number: Annotated[str, typer.Option(prompt=True)],
                  amount: Annotated[int, typer.Option(
                      prompt=True, callback=amount_check)],
@@ -93,8 +103,11 @@ def add_contract(client_email: Annotated[str, typer.Option(prompt=True,
 
 
 @app.command()
-def add_event(cl_email: Annotated[str, typer.Option(
-    prompt=True, callback=check_valid_email)],
+def add_event(user: Annotated[str, typer.Option(
+    prompt="Are authenticated",
+    callback=verify_user(["trade", "admin", "support"], 'event'))],
+              cl_email: Annotated[str, typer.Option(
+                  prompt=True, callback=check_valid_email)],
               contract_nb: Annotated[str, typer.Option(prompt=True)],
               starting_date: Annotated[str, typer.Option(prompt=True,
                                                          callback=parse_date)],
