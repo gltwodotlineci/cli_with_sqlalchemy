@@ -1,5 +1,4 @@
 from models import User
-from controller.controll_show import verify_authentication_permission
 
 from email_validator import validate_email, EmailNotValidError
 from datetime import datetime, date

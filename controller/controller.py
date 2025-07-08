@@ -150,7 +150,7 @@ def get_contract(nb_contract: str):
 def login_usr(email: str, password) -> User | None:
 
     try:
-        print(f"\n"*2)
+        print(" ")
         user = session.query(User).filter_by(email=email,
                                              password=password).first()
         now = datetime.now(timezone.utc)
