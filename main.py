@@ -1,17 +1,13 @@
-from controller.controller import login_usr, create_user, session_obj, \
-     create_client, create_contract, create_event, disconnect
 from authenification import verify_user
-from views.show_list import show_clients, show_contracts, show_events, \
-    show_users
-from validator import validate_role, check_valid_email, check_email_log, \
-    amount_check, parse_date, check_password
-from views.show_element import show_user, show_client, show_contract, \
-    show_event
-from views.show_my_objects import show_my_clients, show_my_contracts, \
-    show_my_events
 from sentry_sdk.integrations.typer import TyperIntegration
-
 from typing_extensions import Annotated
+
+import controller.controller as controller
+import views.show_list as view_all
+import validator
+import views.show_element as show
+import views.show_my_objects as my_obj
+
 import typer
 import sentry_sdk
 import os
@@ -31,10 +27,10 @@ app = typer.Typer()
 
 @app.command()
 def login(email: Annotated[str, typer.Option(
-    prompt=True, callback=check_email_log)],
+    prompt=True, callback=validator.check_email_log)],
           mdp: Annotated[str, typer.Option(
-              prompt=True, hide_input=True, callback=check_password)]):
-    user = login_usr(email=email, password=mdp)
+              prompt=True, hide_input=True, callback=validator.check_password)]):
+    user = controller.login_usr(email=email, password=mdp)
     # x = 1 + 'c'
     if user is None:
         print("Incorrect Password or email. Please try again!")
@@ -44,7 +40,7 @@ def login(email: Annotated[str, typer.Option(
 
 @app.command()
 def logout():
-    disconnect()
+    controller.disconnect()
 
 
 
@@ -56,19 +52,19 @@ def add_user(user: Annotated[str,
                                               ['admin'], 'user'))],
              name: Annotated[str, typer.Option(prompt=True)],
              email: Annotated[str, typer.Option(prompt=True,
-                                                callback=check_valid_email)],
+                                                callback=validator.check_valid_email)],
              password: Annotated[str,
                                  typer.Option(prompt=True,
                                               confirmation_prompt=True,
                                               hide_input=True)],
              role: Annotated[str, typer.Option(prompt=True,
-                                               callback=validate_role)]):
-    usr, msg = create_user(name=name, email=email,
+                                               callback=validator.validate_role)]):
+    usr, msg = controller.create_user(name=name, email=email,
                            password=password, role=role)
     if usr is None:
         print(msg)
     else:
-        session_obj(usr)
+        controller.session_obj(usr)
 
 
 @app.command()
@@ -77,14 +73,14 @@ def add_client(user: Annotated[str, typer.Option(
     callback=verify_user(["trade", "admin"], 'client'))],
                full_name: Annotated[str, typer.Option(prompt=True,)],
                email: Annotated[str, typer.Option(
-                   prompt=True, callback=check_valid_email)],
+                   prompt=True, callback=validator.check_valid_email)],
                company_name: Annotated[str, typer.Option(prompt=True)]):
-    client, message = create_client(full_name=full_name, email=email,
+    client, message = controller.create_client(full_name=full_name, email=email,
                                     company_name=company_name)
     if client is None:
         print(message)
     else:
-        session_obj(client)
+        controller.session_obj(client)
 
 
 @app.command()
@@ -92,19 +88,19 @@ def add_contract(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["manager", "admin"], 'contract'))],
                  client_email: Annotated[str, typer.Option(
-                     prompt=True, callback=check_valid_email)],
+                     prompt=True, callback=validator.check_valid_email)],
                  number: Annotated[str, typer.Option(prompt=True)],
                  amount: Annotated[int, typer.Option(
-                     prompt=True, callback=amount_check)],
+                     prompt=True, callback=validator.amount_check)],
                  rest: Annotated[int, typer.Option(
-                     prompt=True, callback=amount_check)]):
-    contract, message = create_contract(client_email=client_email,
+                     prompt=True, callback=validator.amount_check)]):
+    contract, message = controller.create_contract(client_email=client_email,
                                         number=number, amount=amount,
                                         rest=rest)
     if contract is None:
         print(message)
     else:
-        session_obj(contract)
+        controller.session_obj(contract)
 
 
 @app.command()
@@ -112,19 +108,19 @@ def add_event(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["trade", "admin", "support"], 'event'))],
               cl_email: Annotated[str, typer.Option(
-                  prompt=True, callback=check_valid_email)],
+                  prompt="Client's email", callback=validator.check_valid_email)],
               contract_nb: Annotated[str, typer.Option(prompt=True)],
               starting_date: Annotated[str, typer.Option(prompt=True,
-                                                         callback=parse_date)],
+                                                         callback=validator.parse_date)],
               ending_date: Annotated[str, typer.Option(prompt=True,
-                                                       callback=parse_date)],
+                                                       callback=validator.parse_date)],
               support_email: Annotated[str, typer.Option(
-                  prompt=True, callback=check_email_log)],
+                  prompt=True, callback=validator.check_email_log)],
               location: Annotated[str, typer.Option(prompt=True)],
               atendees: Annotated[int, typer.Option(prompt=True,
-                                                    callback=amount_check)],
+                                                    callback=validator.amount_check)],
               note: Annotated[str, typer.Option(prompt=True)]):
-    event, message = create_event(client_email=cl_email,
+    event, message = controller.create_event(client_email=cl_email,
                                   contract_nb=contract_nb,
                                   starting_date=starting_date,
                                   ending_date=ending_date,
@@ -134,75 +130,70 @@ def add_event(user: Annotated[str, typer.Option(
     if event is None:
         print(message)
     else:
-        session_obj(event)
+        controller.session_obj(event)
 
 
 @app.command()
 def users():
-    show_users()
+    view_all.show_users()
 
 
 @app.command()
 def clients():
-    show_clients()
+    view_all.show_clients()
 
 
 @app.command()
 def contracts():
-    show_contracts()
+    view_all.show_contracts()
 
 
 @app.command()
 def events():
-    show_events()
-
-
-@app.command()
-def test(name: Annotated[str, typer.Option(prompt=True)]):
-    print(f"Testing with name: {name}")
+    view_all.show_events()
 
 
 @app.command()
 def user(user_id: Annotated[int, typer.Option(prompt=True)]):
-    if not show_user(user_id):
+    if not show.show_user(user_id):
         print(f"No user found with ID {user_id}.")
 
 
 @app.command()
 def client(client_email: Annotated[str,
                                    typer.Option(prompt=True,
-                                                callback=check_valid_email)]):
-    if not show_client(client_email):
+                                                callback=validator.check_valid_email)]):
+    if not show.show_client(client_email):
         print(f"No client found with email {client_email}.")
 
 
 @app.command()
 def contract(contract_nb: Annotated[str, typer.Option(prompt=True)]):
-    if not show_contract(contract_nb):
+    if not show.show_contract(contract_nb):
         print(f"No contract found with number {contract_nb}.")
 
 
 @app.command()
 def event(event_id: Annotated[int, typer.Option(prompt=True)]):
-    if not show_event(event_id):
+    if not show.show_event(event_id):
         print(f"No event found with ID {event_id}.")
 
 
 @app.command()
 def my_clients():
-    if not show_my_clients():
+    if not my_obj.show_my_clients():
         print("You have no clients.")
 
 
 @app.command()
 def my_contracts():
-    if not show_my_contracts():
+    if not my_obj.show_my_contracts():
         print("You have no contracts.")
 
 
 @app.command()
 def my_events():
-    if not show_my_events():
+    if not my_obj.show_my_events():
         print("You have no events.")
 
 
