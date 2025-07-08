@@ -3,8 +3,13 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 # from sqlalchemy.orm.exc import NoResultFound
 from dotenv import load_dotenv
+from sqlalchemy.exc import SAWarning
+import warnings
+
 import jwt
 import os
+
+warnings.filterwarnings("ignore", category=SAWarning)
 
 load_dotenv(dotenv_path='.env', override=True)
 engine = create_engine("sqlite:///data/data.db", echo=False)

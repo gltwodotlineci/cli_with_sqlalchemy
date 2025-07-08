@@ -2,6 +2,10 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models import User, Client, Contract
 from authenification import authenticate, permission
+from sqlalchemy.exc import SAWarning
+import warnings
+
+warnings.filterwarnings("ignore", category=SAWarning)
 
 engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)

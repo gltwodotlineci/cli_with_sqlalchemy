@@ -1,5 +1,6 @@
 from controller.controller import login_usr, create_user, session_obj, \
      create_client, create_contract, create_event, disconnect
+from controller.controll_show import call_auth_permission
 from views.show_list import show_clients, show_contracts, show_events, \
     show_users
 from validator import validate_role, check_valid_email, check_email_log, \
@@ -11,6 +12,18 @@ from views.show_my_objects import show_my_clients, show_my_contracts, \
 
 from typing_extensions import Annotated
 import typer
+import sentry_sdk
+import os
+import dotenv
+
+dotenv.load_dotenv('.env')
+
+sentry_sdk.init(
+    dsn=os.getenv("SENTRY_KEY"),
+    # Add data like request headers and IP for users,
+    # see https://docs.sentry.io/platforms/python/data-management/data-collected/ for more info
+    send_default_pii=True,
+)
 
 app = typer.Typer()
 
@@ -64,6 +77,7 @@ def add_client(full_name: Annotated[str, typer.Option(prompt=True,)],
         session_obj(client)
 
 
+@call_auth_permission("The contract", ["admin", "manager"])
 @app.command()
 def add_contract(client_email: Annotated[str, typer.Option(prompt=True,
                  callback=check_valid_email)],

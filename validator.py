@@ -1,11 +1,16 @@
 from models import User
+from controller.controll_show import verify_authentication_permission
 
 from email_validator import validate_email, EmailNotValidError
 from datetime import datetime, date
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
+from sqlalchemy.exc import SAWarning
 
+import warnings
 import typer
+
+warnings.filterwarnings("ignore", category=SAWarning)
 
 engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)

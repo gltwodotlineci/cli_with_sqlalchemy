@@ -1,11 +1,5 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 from controller.controll_show import get_objects, call_auth_permission
 from models import Client, Contract, Event, User
-
-engine = create_engine("sqlite:///data/data.db", echo=True)
-Session = sessionmaker(bind=engine)
-session = Session()
 
 
 @call_auth_permission("the users list", ["admin"])
