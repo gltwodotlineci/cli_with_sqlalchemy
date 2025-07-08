@@ -1,11 +1,10 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models import User, Client, Contract
-from authenification import authenticate, permission
+from authenification import authenticate
 from sqlalchemy.exc import SAWarning
 import warnings
 import typer
-import functools
 
 warnings.filterwarnings("ignore", category=SAWarning)
 

@@ -69,7 +69,6 @@ def verify_user(role: str, obj: str):
     return callback
 
 
-
 def permission_create_user(user):
     try:
         return user.role == "admin"
