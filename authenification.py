@@ -1,13 +1,13 @@
 from models import User
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-# from sqlalchemy.orm.exc import NoResultFound
 from dotenv import load_dotenv
 from sqlalchemy.exc import SAWarning
 import warnings
 
 import jwt
 import os
+import typer
 
 warnings.filterwarnings("ignore", category=SAWarning)
 
@@ -26,6 +26,48 @@ def authenticate():
     except Exception as e:
         print(f"An error occurred while authenticating: {e}")
         return None
+
+
+def verify_authentication_permission(type_name: str,
+                                     role_list: list[str]) -> str | None:
+    request_usr, msg = get_actual_user()
+    if msg is not None:
+        return msg
+    perm, _ = permission(role_list, request_usr)
+    if perm is False:
+        return f"You have no credentials to view {type_name}."
+
+
+def call_auth_permission(type_name: str, roles: list[str]):
+    """
+    Decorator to call authentication and permission checks
+    """
+    def decorator(func):
+        def wrapper(*args, **kwargs):
+            msg = verify_authentication_permission(type_name=type_name,
+                                                   role_list=roles)
+            if msg is not None:
+                print(msg)
+                return False
+
+            return func(*args, **kwargs)
+        return wrapper
+
+    return decorator
+
+
+def verify_user(role: str, obj: str):
+    def callback(r: str):
+        request_user, msg = get_actual_user()
+        if msg is not None:
+            typer.echo("Sorry you are not authenticated")
+            raise typer.Exit(code=1)
+        if request_user.role not in role:
+            typer.echo(f"No credentioals to create a {obj}")
+            raise typer.Exit(code=1)
+        return r
+    return callback
+
 
 
 def permission_create_user(user):
@@ -49,3 +91,14 @@ def permission(role_list: list[str], user: User):
 def my_token():
     txt = open('token.txt').read()
     return txt[6:len(txt)-1]
+
+
+def get_actual_user():
+    """
+    Returns the currently authenticated user.
+    """
+    usr_dict = authenticate()
+    if usr_dict is None:
+        return None, "You are not authenticated."
+    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+    return request_usr, None

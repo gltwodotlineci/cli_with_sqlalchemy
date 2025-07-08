@@ -1,4 +1,5 @@
-from controller.controll_show import get_object, call_auth_permission
+from controller.controll_show import get_object
+from authenification import call_auth_permission
 from models import User, Client, Contract, Event
 
 

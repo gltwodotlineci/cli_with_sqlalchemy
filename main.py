@@ -1,6 +1,6 @@
 from controller.controller import login_usr, create_user, session_obj, \
      create_client, create_contract, create_event, disconnect
-from controller.controll_show import verify_user
+from authenification import verify_user
 from views.show_list import show_clients, show_contracts, show_events, \
     show_users
 from validator import validate_role, check_valid_email, check_email_log, \
@@ -9,6 +9,7 @@ from views.show_element import show_user, show_client, show_contract, \
     show_event
 from views.show_my_objects import show_my_clients, show_my_contracts, \
     show_my_events
+from sentry_sdk.integrations.typer import TyperIntegration
 
 from typing_extensions import Annotated
 import typer
@@ -22,6 +23,7 @@ sentry_sdk.init(
     dsn=os.getenv("SENTRY_KEY"),
     # Add data like request headers and IP for users,
     send_default_pii=True,
+    integrations=[TyperIntegration()],
 )
 
 app = typer.Typer()
@@ -33,6 +35,7 @@ def login(email: Annotated[str, typer.Option(
           mdp: Annotated[str, typer.Option(
               prompt=True, hide_input=True, callback=check_password)]):
     user = login_usr(email=email, password=mdp)
+    # x = 1 + 'c'
     if user is None:
         print("Incorrect Password or email. Please try again!")
     else:
@@ -42,6 +45,8 @@ def login(email: Annotated[str, typer.Option(
 @app.command()
 def logout():
     disconnect()
+
+
 
 
 @app.command()
