@@ -33,52 +33,6 @@ controll_classes = {1: ControllUser, 2: ControllClient,
                     3: ControllContract, 4: ControllEvent}
 
 
-def create_event(client_email: str, contract_nb: str, starting_date: str,
-                 ending_date: str, support_email: str, location: str,
-                 atendees: int, note: str):
-    usr_dict = authenticate()
-    if usr_dict is None:
-        msg0 = "You are not authenticated, please login before"
-        msg1 = " you want to create an event"
-        msg = msg0 + msg1
-        return None, msg
-
-    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission(["trade", "admin", "support"], request_usr)
-    client = get_client(client_email)
-    contract = get_contract(contract_nb)
-    support = valid_user_support(support_email)
-
-    if client is None:
-        msg = "The email of the client does not exists, please check again"
-        return None, msg
-    if contract is None:
-        msg = "The contract number does not exists, please check again"
-        return None, msg
-    if support is None:
-        msg = "The email of the support does not exist or its user is not"
-        msg += " a support user, please check again"
-        return None, msg
-    if perm is False:
-        msg = "You have no credentials to create an event"
-        return None, msg
-    event = Event(client_id=client.id, contract_id=contract.id,
-                  starting_date=starting_date, ending_date=ending_date,
-                  user_id=support.id, location=location,
-                  atendees=atendees, note=note)
-    return event, ""
-
-
-def get_contract(nb_contract: str):
-    try:
-        contract = session.query(Contract).filter_by(
-            number=nb_contract).first()
-        return contract
-    except Exception as e:
-        print(f"An error occurred while retrieving the contract: {e}")
-        return None
-
-
 def login_usr(email: str, password) -> User | None:
 
     try:
@@ -115,7 +69,8 @@ class CreateUpdateDelete:
         self.obj_name = names.get(ind)
         self.controll_classe = controll_classes.get(ind)
 
-    def create_obj(self, data, perm_list, client_email=None):
+    def create_obj(self, data, perm_list, client_email=None,
+                   contract_nb=None, support_email=None):
         usr_dict = authenticate()
         if usr_dict is None:
             msg0 = "You are not authenticated, please login before"
@@ -133,12 +88,21 @@ class CreateUpdateDelete:
         if self.obj_name == "client":
             data['partner_id'] = user.id
 
-        if self.obj_name == "contract":
+        if self.obj_name == "contract" or self.obj_name == "event":
             client, msg = get_client(client_email)
             if client is None:
                 return None, msg
 
             data['client_id'] = client.id
+
+        if self.obj_name == "event":
+            contract = get_contract(contract_nb)
+            support = valid_user_support(support_email)
+            if contract is None or support is None:
+                msg = "Wrong contract number or email support"
+                return None, msg
+            data["contract_id"] = contract.id
+            data["user_id"] = support.id
 
         return self.controll_classe(session).create(data), ""
         
@@ -160,7 +124,7 @@ class CreateUpdateDelete:
 
         request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
         if permission_create_user(request_usr) is False:
-            msg = "You have no credentials to create a new user"
+            msg = "You have no credentials to delete the object"
             return None, msg
 
         self.controll_classe(session).delete(key, field)
@@ -174,3 +138,13 @@ def get_client(email: str):
         msg = "The email of the client does not exists, please check again"
         print(f"An error occurred while retrieving the client: {e}")
         return None, msg
+
+
+def get_contract(nb_contract: str):
+    try:
+        contract = session.query(Contract).filter_by(
+            number=nb_contract).first()
+        return contract
+    except Exception as e:
+        print(f"An error occurred while retrieving the contract: {e}")
+        return None

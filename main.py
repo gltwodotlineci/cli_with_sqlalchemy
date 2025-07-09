@@ -164,7 +164,9 @@ def create_contract(user: Annotated[str, typer.Option(
     if contract is None:
         print(message)
     else:
-        controller.session_obj(contract)
+        msg1 = f"The new contract {contract.number} "
+        msg2 = f"for mr {contract.client.full_name} has been created"
+        print(f" {msg1} + {msg2}")
 
 
 @app.command()
@@ -204,7 +206,7 @@ def erease_contract(key, val):
 Event
 """
 @app.command()
-def add_event(user: Annotated[str, typer.Option(
+def create_event(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["trade", "admin", "support"], 'event'))],
               cl_email:
@@ -225,17 +227,42 @@ def add_event(user: Annotated[str, typer.Option(
               Annotated[int, typer.Option(prompt=True,
                                           callback=validator.amount_check)],
               note: Annotated[str, typer.Option(prompt=True)]):
-    event, message = controller.create_event(client_email=cl_email,
-                                             contract_nb=contract_nb,
-                                             starting_date=starting_date,
-                                             ending_date=ending_date,
-                                             support_email=support_email,
-                                             location=location,
-                                             atendees=atendees, note=note)
+    data = {"starting_date": starting_date, "ending_date": ending_date,
+            "location": location, "atendees": atendees, "note": note}
+    perm = ["trade", "admin", "support"]
+    event, message = controller.CreateUpdateDelete(4).create_obj(
+        data, perm, client_email=cl_email, contract_nb=contract_nb,
+        support_email= support_email)
     if event is None:
         print(message)
     else:
-        controller.session_obj(event)
+        msg1 = f"The event of {event.starting_date} to {event.starting_date} "
+        msg2 = f"for mr {event.client.full_name} has been created"
+        print(f" {msg1} + {msg2}")
+
+
+@app.command()
+def update_event_start(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(4).update_obj(
+        key=key, field=val, field_name="starting_date", name=name)
+
+
+@app.command()
+def update_event_atendees(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(4).update_obj(
+        key=key, field=val, field_name="atendees", name=name)
+
+
+@app.command()
+def erease_event(key, val):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(4).delete_obj(key=key, field=val)
+
 
 """
 Show
