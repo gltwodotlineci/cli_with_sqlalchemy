@@ -45,7 +45,7 @@ def logout():
 
 
 @app.command()
-def add_user(user:
+def create_user(user:
              Annotated[str, typer.Option(
                  prompt="Are authenticated",
                  callback=verify_user(['admin'], 'user'))],
@@ -56,12 +56,13 @@ def add_user(user:
                  prompt=True, confirmation_prompt=True, hide_input=True)],
              role: Annotated[str, typer.Option(
                  prompt=True, callback=validator.validate_role)]):
-    usr, msg = controller.create_user(name=name, email=email,
-                                      password=password, role=role)
+    data = {"name": name, "email": email, "password": password, "role": role}    
+    perm = ["admin"]
+    usr, msg = controller.CreateUpdateDelete(1).create_obj(data, perm)
     if usr is None:
         print(msg)
     else:
-        controller.session_obj(usr)
+        print(f"The new client {usr.name} has been created")
 
 
 @app.command()
@@ -223,6 +224,33 @@ def erease_client(key, val):
     if key == "id":
         val = int(val)
     controller.CreateUpdateDelete(2).delete_obj(key=key, field=val)
+
+
+"""
+User
+"""
+@app.command()
+def update_user_name(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(1).update_obj(
+        key=key, field=val, field_name="name", name=name)
+
+
+@app.command()
+def update_user_role(key, val, role):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(1).update_obj(
+        key=key, field=val, field_name="role", name=role)
+
+
+@app.command()
+def erease_user(key, val):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(1).delete_obj(key=key, field=val)
+
 
 
 if __name__ == "__main__":

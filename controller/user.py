@@ -15,3 +15,26 @@ class ControllUser:
         self.session.commit()
         return user
 
+    def get(self, key, field):
+        client = self.session.query(User).filter_by(
+            **{key: field}).first()
+        return client
+
+    def update(self, key, field, data):
+        user = self.get(key, field)
+        user.name = data["name"]
+        flag_modified(user, "name")
+        user.company_name = data["role"]
+        flag_modified(user, "role")
+
+        self.session.flush()
+        self.session.commit()
+
+    def delete(self, key, field):
+        client = self.get(key, field)
+        if client:
+            self.session.delete(client)
+            self.session.commit()
+            return "The user has been deleted"
+
+        return f"There is no user with {key} = {field}"

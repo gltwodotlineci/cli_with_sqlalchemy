@@ -2,6 +2,7 @@ from models import User, Client, Contract, Event
 from authenification import authenticate, permission_create_user, \
     permission
 from controller.client import ControllClient
+from controller.user import ControllUser
 from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -26,7 +27,7 @@ def session_obj(obj):
     session.commit()
 
 names = {1: "user", 2: "client", 3: "contract", 4: "event"}
-controll_classes = {1: "UserControll", 2: ControllClient}
+controll_classes = {1: ControllUser, 2: ControllClient}
 
 def create_user(name: str, email: str, password: str, role: str) -> None:
     usr_dict = authenticate()
@@ -181,9 +182,9 @@ def disconnect() -> None:
 
 
 class CreateUpdateDelete:
-    def __init__(self, ind1):
-        self.obj_name = names.get(ind1)
-        self.controll_classe = controll_classes.get(ind1)
+    def __init__(self, ind):
+        self.obj_name = names.get(ind)
+        self.controll_classe = controll_classes.get(ind)
 
     def create_obj(self, data, perm_list):
         usr_dict = authenticate()
@@ -200,15 +201,17 @@ class CreateUpdateDelete:
             msg = f"You have no credentials to create a new {self.obj_name}"
             return None, msg
 
-        data['partner_id'] = user.id
+        if self.obj_name == "client":
+            data['partner_id'] = user.id
+
         return self.controll_classe(session).create(data), ""
         
     def update_obj(self, key, field, field_name, name):
-        cl = self.controll_classe(session).get_client(key, field)
+        cl = self.controll_classe(session).get(key, field)
         data = cl.__dict__
         data[field_name] = name
         self.controll_classe(session).update(key, field, data)
-        cl = self.controll_classe(session).get_client(key, field)
+        cl = self.controll_classe(session).get(key, field)
 
 
     def delete_obj(self, key, field):
