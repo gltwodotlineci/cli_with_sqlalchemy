@@ -200,6 +200,18 @@ def my_events():
     if not my_obj.show_my_events():
         print("You have no events.")
 
+@app.command()
+def update_client(k, field, name):
+    if k == "id":
+        field = int(field)
+    controller.update_cl(key=k, field=field, full_name=name)
+
+
+@app.command()
+def testtest(var, nb):
+    nb = int(nb)
+    print("Typee", type(nb))
+    print(f"Hello {var}!")
 
 if __name__ == "__main__":
     app()

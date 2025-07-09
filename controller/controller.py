@@ -1,6 +1,7 @@
 from models import User, Client, Contract, Event
 from authenification import authenticate, permission_create_user, \
     permission
+from controller.client import ControllClient
 from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -60,10 +61,9 @@ def create_client(full_name: str, email: str,
     if perm is False:
         msg = "You have no credentials to create a new client"
         return None, msg
-    client = Client(partner_id=user.id, full_name=full_name, email=email,
-                    company_name=company_name)
-
-    return client, ""
+    data = {"partner_id": user.id, "full_name": full_name, "email": email,
+            "company_name": company_name}
+    return ControllClient(session).create(data), ""
 
 
 def create_contract(client_email: str, number: str, amount: int,
@@ -176,3 +176,11 @@ def disconnect() -> None:
     except Exception as e:
         print(f"An error occurred while logging out: {e}")
         return False
+
+
+def update_cl(key, field, full_name):
+    cl = ControllClient(session).get_client(key, field)
+    data = cl.__dict__
+    data["full_name"] = full_name
+    ControllClient(session).update(key, field, data)
+    cl = ControllClient(session).get_client(key, field)
