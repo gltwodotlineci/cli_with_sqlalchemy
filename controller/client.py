@@ -10,7 +10,7 @@ class ControllClient:
     def __init__(self, session):
         self.session = session
 
-    def get_client(self, key, field):
+    def get(self, key, field):
         client = self.session.query(Client).filter_by(
             **{key: field}).first()
         return client
@@ -22,7 +22,7 @@ class ControllClient:
         return client
 
     def update(self, key, field, data):
-        client = self.get_client(key, field)
+        client = self.get(key, field)
         client.full_name = data["full_name"]
         flag_modified(client, "full_name")
         client.email = data['email']
@@ -34,7 +34,7 @@ class ControllClient:
         self.session.commit()
 
     def delete(self, key, field):
-        client = self.get_client(key, field)
+        client = self.get(key, field)
         if client:
             self.session.delete(client)
             self.session.commit()

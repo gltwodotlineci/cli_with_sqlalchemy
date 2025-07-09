@@ -25,6 +25,8 @@ def session_obj(obj):
     session.add(obj)
     session.commit()
 
+names = {1: "user", 2: "client", 3: "contract", 4: "event"}
+controll_classes = {1: "UserControll", 2: ControllClient}
 
 def create_user(name: str, email: str, password: str, role: str) -> None:
     usr_dict = authenticate()
@@ -178,9 +180,48 @@ def disconnect() -> None:
         return False
 
 
-def update_cl(key, field, full_name):
-    cl = ControllClient(session).get_client(key, field)
-    data = cl.__dict__
-    data["full_name"] = full_name
-    ControllClient(session).update(key, field, data)
-    cl = ControllClient(session).get_client(key, field)
+class CreateUpdateDelete:
+    def __init__(self, ind1):
+        self.obj_name = names.get(ind1)
+        self.controll_classe = controll_classes.get(ind1)
+
+    def create_obj(self, data, perm_list):
+        usr_dict = authenticate()
+        if usr_dict is None:
+            msg0 = "You are not authenticated, please login before"
+            msg1 = f" you want to create a new {self.obj_name}"
+            msg = msg0 + msg1
+            return None, msg
+
+        request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+
+        perm, user = permission(perm_list, request_usr)
+        if perm is False:
+            msg = f"You have no credentials to create a new {self.obj_name}"
+            return None, msg
+
+        data['partner_id'] = user.id
+        return self.controll_classe(session).create(data), ""
+        
+    def update_obj(self, key, field, field_name, name):
+        cl = self.controll_classe(session).get_client(key, field)
+        data = cl.__dict__
+        data[field_name] = name
+        self.controll_classe(session).update(key, field, data)
+        cl = self.controll_classe(session).get_client(key, field)
+
+
+    def delete_obj(self, key, field):
+        usr_dict = authenticate()
+        if usr_dict is None:
+            msg0 = "You are not authenticated, please login before"
+            msg1 = " you want to create a new user"
+            msg = msg0 + msg1
+            return None, msg
+
+        request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+        if permission_create_user(request_usr) is False:
+            msg = "You have no credentials to create a new user"
+            return None, msg
+
+        self.controll_classe(session).delete(key, field)

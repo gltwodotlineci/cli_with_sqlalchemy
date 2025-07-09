@@ -65,20 +65,21 @@ def add_user(user:
 
 
 @app.command()
-def add_client(user: Annotated[str, typer.Option(
+def create_client(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["trade", "admin"], 'client'))],
                full_name: Annotated[str, typer.Option(prompt=True,)],
                email: Annotated[str, typer.Option(
                    prompt=True, callback=validator.check_valid_email)],
                company_name: Annotated[str, typer.Option(prompt=True)]):
-    client, message = controller.create_client(full_name=full_name,
-                                               email=email,
-                                               company_name=company_name)
+    data = {"full_name": full_name, "email": email,
+            "company_name": company_name}
+    perm = ["trade", "admin"]
+    client, message = controller.CreateUpdateDelete(2).create_obj(data, perm)
     if client is None:
         print(message)
     else:
-        controller.session_obj(client)
+        print(f"The new client {client.full_name} has been created")
 
 
 @app.command()
@@ -200,18 +201,29 @@ def my_events():
     if not my_obj.show_my_events():
         print("You have no events.")
 
+
 @app.command()
-def update_client(k, field, name):
-    if k == "id":
-        field = int(field)
-    controller.update_cl(key=k, field=field, full_name=name)
+def update_client_name(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).update_obj(
+        key=key, field=val, field_name="full_name", name=name)
 
 
 @app.command()
-def testtest(var, nb):
-    nb = int(nb)
-    print("Typee", type(nb))
-    print(f"Hello {var}!")
+def update_client_email(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).update_obj(
+        key=key, field=val, field_name="email", name=name)
+
+
+@app.command()
+def erease_client(key, val):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).delete_obj(key=key, field=val)
+
 
 if __name__ == "__main__":
     app()
