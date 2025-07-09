@@ -44,6 +44,9 @@ def logout():
     controller.disconnect()
 
 
+"""
+User
+"""
 @app.command()
 def create_user(user:
              Annotated[str, typer.Option(
@@ -66,6 +69,32 @@ def create_user(user:
 
 
 @app.command()
+def update_user_name(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(1).update_obj(
+        key=key, field=val, field_name="name", name=name)
+
+
+@app.command()
+def update_user_role(key, val, role):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(1).update_obj(
+        key=key, field=val, field_name="role", name=role)
+
+
+@app.command()
+def erease_user(key, val):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(1).delete_obj(key=key, field=val)
+
+
+"""
+Client
+"""
+@app.command()
 def create_client(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["trade", "admin"], 'client'))],
@@ -84,7 +113,41 @@ def create_client(user: Annotated[str, typer.Option(
 
 
 @app.command()
-def add_contract(user: Annotated[str, typer.Option(
+def update_client_name(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).update_obj(
+        key=key, field=val, field_name="full_name", name=name)
+
+
+@app.command()
+def update_client_email(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).update_obj(
+        key=key, field=val, field_name="email", name=name)
+
+
+@app.command()
+def update_client_company(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).update_obj(
+        key=key, field=val, field_name="company_name", name=name)
+
+
+@app.command()
+def erease_client(key, val):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(2).delete_obj(key=key, field=val)
+
+
+"""
+Contract
+"""
+@app.command()
+def create_contract(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["manager", "admin"], 'contract'))],
                  client_email: Annotated[str, typer.Option(
@@ -94,9 +157,10 @@ def add_contract(user: Annotated[str, typer.Option(
                      prompt=True, callback=validator.amount_check)],
                  rest: Annotated[int, typer.Option(
                      prompt=True, callback=validator.amount_check)]):
-    contract, message = controller.create_contract(client_email=client_email,
-                                                   number=number,
-                                                   amount=amount, rest=rest)
+    data = {"number": number, "amount": amount, "rest_amount": rest}
+    perm = ['manager', 'admin']
+    contract, message = controller.CreateUpdateDelete(3).create_obj(
+        data, perm, client_email)
     if contract is None:
         print(message)
     else:
@@ -137,7 +201,9 @@ def add_event(user: Annotated[str, typer.Option(
     else:
         controller.session_obj(event)
 
-
+"""
+Show
+"""
 @app.command()
 def users():
     view_all.show_users()
@@ -201,56 +267,6 @@ def my_contracts():
 def my_events():
     if not my_obj.show_my_events():
         print("You have no events.")
-
-
-@app.command()
-def update_client_name(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).update_obj(
-        key=key, field=val, field_name="full_name", name=name)
-
-
-@app.command()
-def update_client_email(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).update_obj(
-        key=key, field=val, field_name="email", name=name)
-
-
-@app.command()
-def erease_client(key, val):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).delete_obj(key=key, field=val)
-
-
-"""
-User
-"""
-@app.command()
-def update_user_name(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(1).update_obj(
-        key=key, field=val, field_name="name", name=name)
-
-
-@app.command()
-def update_user_role(key, val, role):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(1).update_obj(
-        key=key, field=val, field_name="role", name=role)
-
-
-@app.command()
-def erease_user(key, val):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(1).delete_obj(key=key, field=val)
-
 
 
 if __name__ == "__main__":

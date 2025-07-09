@@ -3,6 +3,8 @@ from authenification import authenticate, permission_create_user, \
     permission
 from controller.client import ControllClient
 from controller.user import ControllUser
+from controller.contract import ControllContract
+from controller.event import ControllEvent
 from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -27,72 +29,8 @@ def session_obj(obj):
     session.commit()
 
 names = {1: "user", 2: "client", 3: "contract", 4: "event"}
-controll_classes = {1: ControllUser, 2: ControllClient}
-
-def create_user(name: str, email: str, password: str, role: str) -> None:
-    usr_dict = authenticate()
-    if usr_dict is None:
-        msg0 = "You are not authenticated, please login before"
-        msg1 = " you want to create a new user"
-        msg = msg0 + msg1
-        return None, msg
-
-    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-
-    if permission_create_user(request_usr) is False:
-        msg = "You have no credentials to create a new user"
-        return None, msg
-
-    user = User(name=name, email=email,
-                password=password, role=role)
-    return user, ""
-
-
-def create_client(full_name: str, email: str,
-                  company_name: str) -> None:
-    usr_dict = authenticate()
-    if usr_dict is None:
-        msg0 = "You are not authenticated, please login before"
-        msg1 = " you want to create a new client"
-        msg = msg0 + msg1
-        return None, msg
-
-    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-
-    perm, user = permission(["trade", "admin"], request_usr)
-
-    if perm is False:
-        msg = "You have no credentials to create a new client"
-        return None, msg
-    data = {"partner_id": user.id, "full_name": full_name, "email": email,
-            "company_name": company_name}
-    return ControllClient(session).create(data), ""
-
-
-def create_contract(client_email: str, number: str, amount: int,
-                    rest: int) -> None:
-    usr_dict = authenticate()
-    if usr_dict is None:
-        msg0 = "You are not authenticated, please login before"
-        msg1 = " you want to create a contract"
-        msg = msg0 + msg1
-        return None, msg
-
-    request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
-    perm, _ = permission(["manager", "admin"], request_usr)
-
-    if perm is False:
-        msg = "You have no credentials to create a contract"
-        return None, msg
-    client = get_client(client_email)
-    if client is None:
-        msg = "The email of the client does not exists, please check again"
-        return None, msg
-
-    contract = Contract(client_id=client.id, number=number,
-                        amount=amount, rest_amount=rest)
-
-    return contract, ""
+controll_classes = {1: ControllUser, 2: ControllClient,
+                    3: ControllContract, 4: ControllEvent}
 
 
 def create_event(client_email: str, contract_nb: str, starting_date: str,
@@ -129,15 +67,6 @@ def create_event(client_email: str, contract_nb: str, starting_date: str,
                   user_id=support.id, location=location,
                   atendees=atendees, note=note)
     return event, ""
-
-
-def get_client(email: str):
-    try:
-        client = session.query(Client).filter_by(email=email).first()
-        return client
-    except Exception as e:
-        print(f"An error occurred while retrieving the client: {e}")
-        return None
 
 
 def get_contract(nb_contract: str):
@@ -186,7 +115,7 @@ class CreateUpdateDelete:
         self.obj_name = names.get(ind)
         self.controll_classe = controll_classes.get(ind)
 
-    def create_obj(self, data, perm_list):
+    def create_obj(self, data, perm_list, client_email=None):
         usr_dict = authenticate()
         if usr_dict is None:
             msg0 = "You are not authenticated, please login before"
@@ -203,6 +132,13 @@ class CreateUpdateDelete:
 
         if self.obj_name == "client":
             data['partner_id'] = user.id
+
+        if self.obj_name == "contract":
+            client, msg = get_client(client_email)
+            if client is None:
+                return None, msg
+
+            data['client_id'] = client.id
 
         return self.controll_classe(session).create(data), ""
         
@@ -228,3 +164,13 @@ class CreateUpdateDelete:
             return None, msg
 
         self.controll_classe(session).delete(key, field)
+
+
+def get_client(email: str):
+    try:
+        client = session.query(Client).filter_by(email=email).first()
+        return client, ""
+    except Exception as e:
+        msg = "The email of the client does not exists, please check again"
+        print(f"An error occurred while retrieving the client: {e}")
+        return None, msg

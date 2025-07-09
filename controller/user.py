@@ -16,9 +16,9 @@ class ControllUser:
         return user
 
     def get(self, key, field):
-        client = self.session.query(User).filter_by(
+        user = self.session.query(User).filter_by(
             **{key: field}).first()
-        return client
+        return user
 
     def update(self, key, field, data):
         user = self.get(key, field)
