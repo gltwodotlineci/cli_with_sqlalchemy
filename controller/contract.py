@@ -24,10 +24,10 @@ class ControllContract:
         contract = self.get(key, field)
         contract.number = data["number"]
         flag_modified(contract, "number")
-        contract.company_name = data["rest_amount"]
+        contract.rest_amount = data["rest_amount"]
         flag_modified(contract, "rest_amount")
-        contract.company_name = data["signed"]
-        flag_modified(contract, "signed")
+        contract.sigend = data["sigend"]
+        flag_modified(contract, "sigend")
 
         self.session.flush()
         self.session.commit()

@@ -54,7 +54,7 @@ def show_contracts():
         msg0 = f"ID: {contract.id}, Client Name: {contract.client.full_name}"
         msg1 = f"Nb: {contract.number}, Amount: {contract.amount},"
         msg2 = f" Rest Amount: {contract.rest_amount}"
-        print(f"{msg0} {msg1} {msg2}")
+        print(f"{msg0} {msg1} {msg2}, Signed: {contract.sigend}")
     print("     ***     ***     *** ")
 
 

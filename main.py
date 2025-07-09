@@ -168,6 +168,42 @@ def create_contract(user: Annotated[str, typer.Option(
 
 
 @app.command()
+def update_contract_nb(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(3).update_obj(
+        key=key, field=val, field_name="number", name=name)
+
+
+@app.command()
+def update_contract_rest(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(3).update_obj(
+        key=key, field=val, field_name="rest_amount", name=name)
+
+
+@app.command()
+def update_contract_signed(key, val, signed):
+    if key == "id":
+        val = int(val)
+    if signed == "True":
+        signed = True
+    controller.CreateUpdateDelete(3).update_obj(
+        key=key, field=val, field_name="sigend", name=signed)
+
+
+@app.command()
+def erease_contract(key, val):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(3).delete_obj(key=key, field=val)
+
+
+"""
+Event
+"""
+@app.command()
 def add_event(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["trade", "admin", "support"], 'event'))],
