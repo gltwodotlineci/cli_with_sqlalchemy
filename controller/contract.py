@@ -10,10 +10,10 @@ class ControllContract:
         self.session = session
 
     def create(self, data: dict) -> Contract:
-            contract = Contract(**data)
-            self.session.add(contract)
-            self.session.commit()
-            return contract
+        contract = Contract(**data)
+        self.session.add(contract)
+        self.session.commit()
+        return contract
 
     def get(self, key, field):
         contract = self.session.query(Contract).filter_by(

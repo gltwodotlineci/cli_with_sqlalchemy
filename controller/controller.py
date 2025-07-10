@@ -1,4 +1,4 @@
-from models import User, Client, Contract, Event
+from models import User, Client, Contract
 from authenification import authenticate, permission_create_user, \
     permission
 from controller.client import ControllClient
@@ -22,11 +22,6 @@ with engine.connect() as conn:
 
 Session = sessionmaker(bind=engine)
 session = Session()
-
-
-def session_obj(obj):
-    session.add(obj)
-    session.commit()
 
 names = {1: "user", 2: "client", 3: "contract", 4: "event"}
 controll_classes = {1: ControllUser, 2: ControllClient,
@@ -78,7 +73,8 @@ class CreateUpdateDelete:
             msg = msg0 + msg1
             return None, msg
 
-        request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+        request_usr = session.query(User).filter_by(
+            id=usr_dict.get("id")).first()
 
         perm, user = permission(perm_list, request_usr)
         if perm is False:
@@ -88,7 +84,7 @@ class CreateUpdateDelete:
         if self.obj_name == "client":
             data['partner_id'] = user.id
 
-        if self.obj_name == "contract" or self.obj_name == "event":
+        if self.obj_name == "contract":
             client, msg = get_client(client_email)
             if client is None:
                 return None, msg
@@ -103,16 +99,16 @@ class CreateUpdateDelete:
                 return None, msg
             data["contract_id"] = contract.id
             data["user_id"] = support.id
+            data['client_id'] = contract.client.id
 
         return self.controll_classe(session).create(data), ""
-        
+
     def update_obj(self, key, field, field_name, name):
         cl = self.controll_classe(session).get(key, field)
         data = cl.__dict__
         data[field_name] = name
         self.controll_classe(session).update(key, field, data)
         cl = self.controll_classe(session).get(key, field)
-
 
     def delete_obj(self, key, field):
         usr_dict = authenticate()
@@ -122,7 +118,8 @@ class CreateUpdateDelete:
             msg = msg0 + msg1
             return None, msg
 
-        request_usr = session.query(User).filter_by(id=usr_dict.get("id")).first()
+        request_usr = session.query(User).filter_by(
+            id=usr_dict.get("id")).first()
         if permission_create_user(request_usr) is False:
             msg = "You have no credentials to delete the object"
             return None, msg

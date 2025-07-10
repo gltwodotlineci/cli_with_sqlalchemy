@@ -47,19 +47,21 @@ def logout():
 """
 User
 """
+
+
 @app.command()
 def create_user(user:
-             Annotated[str, typer.Option(
-                 prompt="Are authenticated",
-                 callback=verify_user(['admin'], 'user'))],
-             name: Annotated[str, typer.Option(prompt=True)],
-             email: Annotated[str, typer.Option(
-                 prompt=True, callback=validator.check_valid_email)],
-             password: Annotated[str, typer.Option(
-                 prompt=True, confirmation_prompt=True, hide_input=True)],
-             role: Annotated[str, typer.Option(
-                 prompt=True, callback=validator.validate_role)]):
-    data = {"name": name, "email": email, "password": password, "role": role}    
+                Annotated[str, typer.Option(
+                    prompt="Are authenticated",
+                    callback=verify_user(['admin'], 'user'))],
+                name: Annotated[str, typer.Option(prompt=True)],
+                email: Annotated[str, typer.Option(
+                    prompt=True, callback=validator.check_valid_email)],
+                password: Annotated[str, typer.Option(
+                    prompt=True, confirmation_prompt=True, hide_input=True)],
+                role: Annotated[str, typer.Option(
+                    prompt=True, callback=validator.validate_role)]):
+    data = {"name": name, "email": email, "password": password, "role": role}
     perm = ["admin"]
     usr, msg = controller.CreateUpdateDelete(1).create_obj(data, perm)
     if usr is None:
@@ -94,6 +96,8 @@ def erease_user(key, val):
 """
 Client
 """
+
+
 @app.command()
 def create_client(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
@@ -146,6 +150,8 @@ def erease_client(key, val):
 """
 Contract
 """
+
+
 @app.command()
 def create_contract(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
@@ -205,14 +211,12 @@ def erease_contract(key, val):
 """
 Event
 """
+
+
 @app.command()
 def create_event(user: Annotated[str, typer.Option(
     prompt="Are authenticated",
     callback=verify_user(["trade", "admin", "support"], 'event'))],
-              cl_email:
-              Annotated[str, typer.Option(
-                  prompt="Client's email",
-                  callback=validator.check_valid_email)],
               contract_nb: Annotated[str, typer.Option(prompt=True)],
               starting_date:
               Annotated[str, typer.Option(prompt=True,
@@ -231,14 +235,13 @@ def create_event(user: Annotated[str, typer.Option(
             "location": location, "atendees": atendees, "note": note}
     perm = ["trade", "admin", "support"]
     event, message = controller.CreateUpdateDelete(4).create_obj(
-        data, perm, client_email=cl_email, contract_nb=contract_nb,
-        support_email= support_email)
+        data, perm, contract_nb=contract_nb, support_email=support_email)
     if event is None:
         print(message)
     else:
         msg1 = f"The event of {event.starting_date} to {event.starting_date} "
         msg2 = f"for mr {event.client.full_name} has been created"
-        print(f" {msg1} + {msg2}")
+        print(f" {msg1} {msg2}")
 
 
 @app.command()
@@ -247,6 +250,22 @@ def update_event_start(key, val, name):
         val = int(val)
     controller.CreateUpdateDelete(4).update_obj(
         key=key, field=val, field_name="starting_date", name=name)
+
+
+@app.command()
+def update_event_end(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(4).update_obj(
+        key=key, field=val, field_name="ending_date", name=name)
+
+
+@app.command()
+def update_event_location(key, val, name):
+    if key == "id":
+        val = int(val)
+    controller.CreateUpdateDelete(4).update_obj(
+        key=key, field=val, field_name="location", name=name)
 
 
 @app.command()
@@ -267,6 +286,8 @@ def erease_event(key, val):
 """
 Show
 """
+
+
 @app.command()
 def users():
     view_all.show_users()

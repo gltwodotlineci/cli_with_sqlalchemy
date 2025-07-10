@@ -1,5 +1,6 @@
 from models import Event
 from sqlalchemy.orm.attributes import flag_modified
+from datetime import datetime
 
 
 class ControllEvent:
@@ -10,10 +11,10 @@ class ControllEvent:
         self.session = session
 
     def create(self, data: dict) -> Event:
-            event = Event(**data)
-            self.session.add(event)
-            self.session.commit()
-            return event
+        event = Event(**data)
+        self.session.add(event)
+        self.session.commit()
+        return event
 
     def get(self, key, field):
         event = self.session.query(Event).filter_by(
@@ -22,13 +23,21 @@ class ControllEvent:
 
     def update(self, key, field, data):
         event = self.get(key, field)
-        event.number = data["starting_date"]
-        flag_modified(event, "starting_date")
-        event.company_name = data["ending_date"]
-        flag_modified(event, "ending_date")
-        event.company_name = data["location"]
+        start = data["starting_date"]
+        end = data["ending_date"]
+        if isinstance(start, str):
+            start = datetime.strptime(start, "%Y-%m-%d %H:%M:%S")
+            event.starting_date = start
+            flag_modified(event, "ending_date")
+
+        if isinstance(end, str):
+            end = datetime.strptime(end, "%Y-%m-%d %H:%M:%S")
+            event.ending_date = end
+            flag_modified(event, "ending_date")
+
+        event.location = data["location"]
         flag_modified(event, "location")
-        event.company_name = data["atendees"]
+        event.atendees = data["atendees"]
         flag_modified(event, "atendees")
 
         self.session.flush()

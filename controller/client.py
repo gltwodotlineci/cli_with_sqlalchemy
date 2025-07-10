@@ -40,5 +40,3 @@ class ControllClient:
             return "The client has been deleted"
 
         return f"There is no client with {key} = {field}"
-
-
