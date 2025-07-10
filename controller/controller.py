@@ -147,7 +147,6 @@ def get_contract(nb_contract: str):
         return None
 
 
-
 def all_contracts(signed=None, payed=None):
     contracts = ControllContract(session).all_contracts()
     if signed is None and payed is None:
@@ -156,7 +155,7 @@ def all_contracts(signed=None, payed=None):
         contracts_signed = [cont for cont in contracts if cont.sigend is True]
         return contracts_signed
     if signed is False:
-        contracts_waiting = [cont for cont in contracts if cont.sigend is False]
+        contracts_waiting = [cnt for cnt in contracts if cnt.sigend is False]
         return contracts_waiting
     if payed is True:
         payed = [cnt for cnt in contracts if cnt.rest_amount == 0]
