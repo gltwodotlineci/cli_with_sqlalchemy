@@ -32,6 +32,9 @@ class ControllClient:
         self.session.flush()
         self.session.commit()
 
+    def all(self):
+        return self.session.query(Client).all()
+
     def delete(self, key, field):
         client = self.get(key, field)
         if client:

@@ -1,7 +1,6 @@
-from controller.controll_show import get_objects
 from authenification import call_auth_permission
 from controller.controller import all_contracts
-from models import Client, Event, User
+from controller.controller import CreateUpdateDelete
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -10,7 +9,9 @@ def show_users():
     Display a list of all users in the system.
     This function requires the user to have admin permissions.
     """
-    users = get_objects(User)
+    # users = get_objects(User)
+    users = CreateUpdateDelete(1).all_obj()
+
     if not users:
         print("No users found.")
         return False
@@ -27,7 +28,7 @@ def show_clients():
     """
     Display a list of all clients in the system.
     """
-    clients = get_objects(Client)
+    clients = CreateUpdateDelete(2).all_obj()
     if not clients:
         print("No clients found.")
         return False
@@ -63,7 +64,7 @@ def show_events():
     """
     Display a list of all events in the system.
     """
-    events = get_objects(Event)
+    events = CreateUpdateDelete(4).all_obj()
     if not events:
         print("No events found.")
         return False

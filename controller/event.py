@@ -21,6 +21,9 @@ class ControllEvent:
             **{key: field}).first()
         return event
 
+    def all(self):
+        return self.session.query(Event).all()
+
     def update(self, key, field, data):
         event = self.get(key, field)
         start = data["starting_date"]

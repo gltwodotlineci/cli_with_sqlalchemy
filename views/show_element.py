@@ -1,6 +1,5 @@
-from controller.controll_show import get_object
 from authenification import call_auth_permission
-from models import User, Client, Contract, Event
+from controller.controller import CreateUpdateDelete
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -8,7 +7,7 @@ def show_user(user_id):
     """
     Display a specific user by their ID.
     """
-    user = get_object(User, user_id, ref_field="id")
+    user = CreateUpdateDelete(1).get_obj("id", user_id)
     if not user:
         print(f"No user found with ID {user_id}.")
         return False
@@ -25,7 +24,7 @@ def show_client(client_email):
     """
     Display a specific client by their email.
     """
-    client = get_object(Client, client_email, ref_field="email")
+    client = CreateUpdateDelete(2).get_obj("email", client_email)
     if client is None:
         print(f"No client found with email {client_email}.")
         return False
@@ -42,7 +41,7 @@ def show_contract(contract_nb):
     """
     Display a specific contract by its number.
     """
-    contract = get_object(Contract, contract_nb, ref_field="number")
+    contract = CreateUpdateDelete(3).get_obj("number", contract_nb)
     if not contract:
         print(f"No contract found with number {contract_nb}.")
         return False
@@ -59,7 +58,7 @@ def show_event(event_id: int):
     """
     Display a specific event by its ID.
     """
-    event = get_object(Event, event_id, ref_field="id")
+    event = CreateUpdateDelete(4).get_obj("id", event_id)
     if not event:
         print(f"No event found with ID {event_id}.")
         return False

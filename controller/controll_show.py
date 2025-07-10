@@ -4,34 +4,12 @@ from models import User, Client, Contract
 from authenification import authenticate
 from sqlalchemy.exc import SAWarning
 import warnings
-import typer
 
 warnings.filterwarnings("ignore", category=SAWarning)
 
 engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)
 session = Session()
-
-
-def verify_user(role: str, obj: str):
-    def callback(r: str):
-        request_user, msg = get_actual_user()
-        if msg is not None:
-            typer.echo("Sorry you are not authenticated")
-            raise typer.Exit(code=1)
-        if request_user.role not in role:
-            typer.echo(f"No credentioals to create a {obj}")
-            raise typer.Exit(code=1)
-        return r
-    return callback
-
-
-def get_objects(obj_model):
-    return session.query(obj_model).all()
-
-
-def get_object(obj_model, obj_ref: int | str, ref_field: str = "id"):
-    return session.query(obj_model).filter_by(**{ref_field: obj_ref}).first()
 
 
 def get_my_clients_or_events(obj_model):

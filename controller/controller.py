@@ -1,4 +1,4 @@
-from models import User, Client, Contract
+from models import User
 from authenification import authenticate, permission_create_user, \
     permission
 from controller.client import ControllClient
@@ -85,14 +85,16 @@ class CreateUpdateDelete:
             data['partner_id'] = user.id
 
         if self.obj_name == "contract":
-            client, msg = get_client(client_email)
+            client = ControllClient(session).get("email", client_email)
             if client is None:
-                return None, msg
+                msg1 = "The email of the client does not exists"
+                msg2 = ", please check again"
+                return None, f"{msg1}{msg2}"
 
             data['client_id'] = client.id
 
         if self.obj_name == "event":
-            contract = get_contract(contract_nb)
+            contract = ControllContract(session).get("number", contract_nb)
             support = valid_user_support(support_email)
             if contract is None or support is None:
                 msg = "Wrong contract number or email support"
@@ -102,6 +104,12 @@ class CreateUpdateDelete:
             data['client_id'] = contract.client.id
 
         return self.controll_classe(session).create(data), ""
+
+    def all_obj(self):
+        return self.controll_classe(session).all()
+
+    def get_obj(self, key, field):
+        return self.controll_classe(session).get(key, field)
 
     def update_obj(self, key, field, field_name, name):
         cl = self.controll_classe(session).get(key, field)
@@ -127,28 +135,8 @@ class CreateUpdateDelete:
         self.controll_classe(session).delete(key, field)
 
 
-def get_client(email: str):
-    try:
-        client = session.query(Client).filter_by(email=email).first()
-        return client, ""
-    except Exception as e:
-        msg = "The email of the client does not exists, please check again"
-        print(f"An error occurred while retrieving the client: {e}")
-        return None, msg
-
-
-def get_contract(nb_contract: str):
-    try:
-        contract = session.query(Contract).filter_by(
-            number=nb_contract).first()
-        return contract
-    except Exception as e:
-        print(f"An error occurred while retrieving the contract: {e}")
-        return None
-
-
 def all_contracts(signed=None, payed=None):
-    contracts = ControllContract(session).all_contracts()
+    contracts = ControllContract(session).all()
     if signed is None and payed is None:
         return contracts
     if signed is True:
