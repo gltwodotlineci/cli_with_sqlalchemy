@@ -32,6 +32,10 @@ class ControllContract:
         self.session.flush()
         self.session.commit()
 
+
+    def all_contracts(self):
+        return self.session.query(Contract).all()
+
     def delete(self, key, field):
         contract = self.get(key, field)
         if contract:

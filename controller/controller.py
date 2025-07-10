@@ -37,7 +37,7 @@ def login_usr(email: str, password) -> User | None:
         now = datetime.now(timezone.utc)
         payload = {"id": str(user.id),
                    "iat": now,
-                   "exp": now + timedelta(minutes=45)
+                   "exp": now + timedelta(minutes=105)
                    }
         secret = os.getenv('SECRET')
         token = jwt.encode(payload, key=secret, algorithm='HS256')
@@ -145,3 +145,22 @@ def get_contract(nb_contract: str):
     except Exception as e:
         print(f"An error occurred while retrieving the contract: {e}")
         return None
+
+
+
+def all_contracts(signed=None, payed=None):
+    contracts = ControllContract(session).all_contracts()
+    if signed is None and payed is None:
+        return contracts
+    if signed is True:
+        contracts_signed = [cont for cont in contracts if cont.sigend is True]
+        return contracts_signed
+    if signed is False:
+        contracts_waiting = [cont for cont in contracts if cont.sigend is False]
+        return contracts_waiting
+    if payed is True:
+        payed = [cnt for cnt in contracts if cnt.rest_amount == 0]
+        return payed
+    if payed is False:
+        non_pay = [cnt for cnt in contracts if cnt.rest_amount > 0]
+        return non_pay

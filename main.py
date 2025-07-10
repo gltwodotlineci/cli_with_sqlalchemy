@@ -187,6 +187,7 @@ def update_contract_nb(key, val, name):
 def update_contract_rest(key, val, name):
     if key == "id":
         val = int(val)
+        name = int(name)
     controller.CreateUpdateDelete(3).update_obj(
         key=key, field=val, field_name="rest_amount", name=name)
 
@@ -301,6 +302,29 @@ def clients():
 @app.command()
 def contracts():
     view_all.show_contracts()
+
+
+@app.command()
+def filtered_contracts():
+    m1 = "Please choose one of the next numbers, so yu can select whic kind "
+    m2 = "of contract you want to see (signed, unsigned, payed or unpayed)"
+    print(f"{m1}{m2}")
+    print("for the signed contract wite:          '1' ")
+    print("for the unsigned contract write:       '2' ")
+    print("for the payed contract write:          '3' ")
+    print("for the unpayed contract write:        '4' ")
+    x = input("Please Write 1, 2, 3 or 4 ")
+    if x in ['1', '2', '3', '4']:
+        match x:
+            case '1':
+                view_all.show_contracts(signed=True)
+            case '2':
+                view_all.show_contracts(signed=False)
+            case '3':
+                view_all.show_contracts(payed=True)
+            case '4':
+                view_all.show_contracts(payed=False)
+    print("Plese try again and choose between the numbers 1, 2, 3 or 4")
 
 
 @app.command()

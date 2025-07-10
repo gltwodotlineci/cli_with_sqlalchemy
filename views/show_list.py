@@ -1,7 +1,7 @@
 from controller.controll_show import get_objects
 from authenification import call_auth_permission
-
-from models import Client, Contract, Event, User
+from controller.controller import all_contracts
+from models import Client, Event, User
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -40,11 +40,11 @@ def show_clients():
 
 
 @call_auth_permission("the contracts list", ["manager", "admin"])
-def show_contracts():
+def show_contracts(signed=None, payed=None):
     """
     Display a list of all contracts in the system.
     """
-    contracts = get_objects(Contract)
+    contracts = all_contracts(signed=signed, payed=payed)
     if not contracts:
         print("No contracts found.")
         return False
