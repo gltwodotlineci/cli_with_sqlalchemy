@@ -33,7 +33,7 @@ def test_login(email, password, role, name, response):
 def test_logout(loged_out_val, msg):
     with patch("controller.controller.disconnect",
                return_value=(loged_out_val, msg)):
-        res2 = runner.invoke(app, ['logout'])
+        res = runner.invoke(app, ['logout'])
 
-    assert res2.exit_code == 0
-    assert msg in res2.output
+    assert res.exit_code == 0
+    assert msg in res.output
