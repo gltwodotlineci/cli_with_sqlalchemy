@@ -1,6 +1,7 @@
 from authenification import verify_user
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
+from controller.controller_user import CrudUser
 
 import controller.controller as controller
 import views.show_list as view_all
@@ -53,7 +54,7 @@ User
 def create_user(user:
                 Annotated[str, typer.Option(
                     prompt="Are authenticated",
-                    callback=verify_user(['admin'], 'user'))],
+                    callback=verify_user(['admin', 'trade'], 'user'))],
                 name: Annotated[str, typer.Option(prompt=True)],
                 email: Annotated[str, typer.Option(
                     prompt=True, callback=validator.check_valid_email)],
@@ -62,8 +63,8 @@ def create_user(user:
                 role: Annotated[str, typer.Option(
                     prompt=True, callback=validator.validate_role)]):
     data = {"name": name, "email": email, "password": password, "role": role}
-    perm = ["admin"]
-    usr, msg = controller.CreateUpdateDelete(1).create_obj(data, perm)
+    perm = ["admin", "trade"]
+    usr, msg = CrudUser.create_user(data=data, perm_list=perm)
     if usr is None:
         print(msg)
     else:
@@ -71,26 +72,26 @@ def create_user(user:
 
 
 @app.command()
-def update_user_name(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(1).update_obj(
-        key=key, field=val, field_name="name", name=name)
-
+def update_user_name(key, key_val, val):
+    updated, msg = CrudUser.update_user(key=key, field=key_val,
+                                        field_name="name", val=val)
+    if updated:
+        print("The User has been updated")
+    else:
+        print(msg)
 
 @app.command()
-def update_user_role(key, val, role):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(1).update_obj(
-        key=key, field=val, field_name="role", name=role)
+def update_user_role(key, key_val, val):
+    CrudUser.update_user(key=key, field=key_val, field_name="role", val=val)
 
 
 @app.command()
 def erease_user(key, val):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(1).delete_obj(key=key, field=val)
+    delete_usr, msg = CrudUser.delete_user(key, val)
+    if delete_usr:
+        print("The User has been deleted")
+    else:
+        print(msg)
 
 
 """

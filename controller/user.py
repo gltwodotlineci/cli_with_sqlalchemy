@@ -38,6 +38,6 @@ class ControllUser:
         if client:
             self.session.delete(client)
             self.session.commit()
-            return "The user has been deleted"
+            return True, "The user has been deleted"
 
-        return f"There is no user with {key} = {field}"
+        return False, f"There is no user with {key} = {field}"
