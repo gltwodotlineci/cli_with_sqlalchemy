@@ -49,14 +49,13 @@ def login_usr(email: str, password) -> User | None:
         return None
 
 
-def disconnect() -> None:
+def disconnect() -> str:
     try:
         with open("token.txt", "w") as f:
             f.write("TOKEN=A1.B1.C1")
-        print("You have been logged out successfully.")
+        return True, "You have been logged out successfully."
     except Exception as e:
-        print(f"An error occurred while logging out: {e}")
-        return False
+        return False, f"An error occurred while logging out: {e}"
 
 
 class CreateUpdateDelete:

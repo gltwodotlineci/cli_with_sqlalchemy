@@ -41,8 +41,8 @@ def login(email: Annotated[str, typer.Option(
 
 @app.command()
 def logout():
-    controller.disconnect()
-
+    _, exit_msg = controller.disconnect()
+    print(exit_msg)
 
 """
 User
