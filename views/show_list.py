@@ -1,9 +1,9 @@
 from authenification import call_auth_permission
-from controller.controller import all_contracts
 from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
 from controller.controll_contract import CrudContract
+from controller.controll_event import CrudEvent
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -67,7 +67,7 @@ def show_events():
     """
     Display a list of all events in the system.
     """
-    events = CreateUpdateDelete(4).all_obj()
+    events = CrudEvent.all_events()
     if not events:
         print("No events found.")
         return False

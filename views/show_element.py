@@ -3,6 +3,7 @@ from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
 from controller.controll_contract import CrudContract
+from controller.controll_event import CrudEvent
 
 @call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
@@ -61,7 +62,7 @@ def show_event(event_id: int):
     """
     Display a specific event by its ID.
     """
-    event = CreateUpdateDelete(4).get_obj("id", event_id)
+    event = CrudEvent.get_event("id", event_id)
     if not event:
         print(f"No event found with ID {event_id}.")
         return False
