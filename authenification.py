@@ -1,4 +1,4 @@
-from models import User
+from models import User, Client
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
@@ -86,6 +86,14 @@ def permission(role_list: list[str], user: User):
         print(f"An error occurred while checking permissions: {e}")
         return False, None
 
+
+def verify_client(email):
+    try:
+        client = session.query(Client).filter_by(email=email).first()
+        if client is not None:
+            return True
+    except Exception:
+        return False
 
 def my_token():
     txt = open('token.txt').read()

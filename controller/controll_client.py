@@ -1,6 +1,6 @@
-from models import User
+from models import User, Client
 from authenification import authenticate, permission_create_user, \
-    permission
+    permission, verify_client
 from controller.basic import BasicPilot
 from controller.client import ControllClient
 from controller.user import ControllUser
@@ -27,26 +27,34 @@ session = Session()
 class CrudClient(BasicPilot):
 
     @classmethod
-    def create_user(cls, data, perm_list):
+    def create_client(cls, data, perm_list):
         instance = cls(ControllUser, session)
         user, msg = super(cls, instance).create_obj(perm_list)
         if user is None:
             return None, msg
-        return ControllUser(session).create(data), ""
+        data['partner_id'] = user.id
+        if verify_client(data['email']):
+            return None, "Client allredy exist"
+        return ControllClient(session).create(data), ""
     
     @classmethod
-    def update_user(cls, key, field, field_name, val):
-        instance = cls(ControllUser, session)
+    def update_client(cls, key, field, field_name, val):
+        if field_name == "email":
+            if verify_client(val):
+                return False
+
+        instance = cls(ControllClient, session)
         confirm, msg = super(cls, instance).update_obj(
             key, field, field_name, val)
         if confirm is None:
             if "not the permission" in msg:
                 return False, f"You have {msg} to update the user"
             return False, "You are not authenticated"
+        return True, ""
 
     @classmethod
-    def delete_user(cls, key, key_val):
-        isinstance = cls(ControllUser, session)
+    def delete_client(cls, key, key_val):
+        isinstance = cls(ControllClient, session)
         confirm, msg =  super(cls, isinstance).delete_obj(key, key_val,
                                                           ['admin', 'trade'])
         if confirm:
@@ -56,7 +64,7 @@ class CrudClient(BasicPilot):
         return False, "You are not authenticated"
 
     def all_users():
-        return ControllUser(session).all()
+        return ControllClient(session).all()
 
     def get_user(key, field):
-        return ControllUser(session).get(key, field)
+        return ControllClient(session).get(key, field)

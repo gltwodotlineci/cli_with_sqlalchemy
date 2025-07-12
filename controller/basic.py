@@ -30,7 +30,7 @@ class BasicPilot:
         if usr_dict is None:
             return None, "no authentication"
 
-        cl = self.controll_classe_name(self.session).get(key, field)
+        cl = self.get_obj(key, field)
         data = cl.__dict__
         data[field_name] = val
         self.controll_classe_name(self.session).update(key, field, data)
@@ -47,4 +47,5 @@ class BasicPilot:
         if perm is False:
             return None, "not the permission"
 
-        return self.controll_classe_name(self.session).delete(key, key_val)
+        self.controll_classe_name(self.session).delete(key, key_val)
+        return True, ''

@@ -43,6 +43,7 @@ class CrudUser(BasicPilot):
             if "not the permission" in msg:
                 return False, f"You have {msg} to update the user"
             return False, "You are not authenticated"
+        return True, ""
 
     @classmethod
     def delete_user(cls, key, key_val):

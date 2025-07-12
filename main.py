@@ -2,6 +2,7 @@ from authenification import verify_user
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
 from controller.controller_user import CrudUser
+from controller.controll_client import CrudClient
 
 import controller.controller as controller
 import views.show_list as view_all
@@ -110,7 +111,7 @@ def create_client(user: Annotated[str, typer.Option(
     data = {"full_name": full_name, "email": email,
             "company_name": company_name}
     perm = ["trade", "admin"]
-    client, message = controller.CreateUpdateDelete(2).create_obj(data, perm)
+    client, message = CrudClient.create_client(data, perm)
     if client is None:
         print(message)
     else:
@@ -118,34 +119,41 @@ def create_client(user: Annotated[str, typer.Option(
 
 
 @app.command()
-def update_client_name(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).update_obj(
-        key=key, field=val, field_name="full_name", name=name)
+def update_client_name(key, key_val, val):
+    updated, msg = CrudClient.update_client(key=key, field=key_val,
+                                            field_name="full_name", val=val)
+    if updated:
+        print("The client has been updated")
+    else:
+        print(msg)
+
+@app.command()
+def update_client_email(key, key_val, val):
+    updated, msg = CrudClient.update_client(key=key, field=key_val,
+                                            field_name="email", val=val)
+    if updated:
+        print("The client has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_client_email(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).update_obj(
-        key=key, field=val, field_name="email", name=name)
+def update_client_company(key, key_val, val):
+    updated, msg = CrudClient.update_client(key=key,
+                                            field=key_val, field_name="company_name", val=val)
+    if updated:
+        print("The client has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_client_company(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).update_obj(
-        key=key, field=val, field_name="company_name", name=name)
-
-
-@app.command()
-def erease_client(key, val):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(2).delete_obj(key=key, field=val)
+def erease_client(key, key_val):
+    delete_client, msg = CrudClient.delete_client(key, key_val)
+    if delete_client:
+        print("The Client has been deleted")
+    else:
+        print(msg)
 
 
 """
