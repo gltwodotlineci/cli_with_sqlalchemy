@@ -1,6 +1,7 @@
 from authenification import call_auth_permission
 from controller.controller import all_contracts
 from controller.controller import CreateUpdateDelete
+from controller.controller_user import CrudUser
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -9,8 +10,7 @@ def show_users():
     Display a list of all users in the system.
     This function requires the user to have admin permissions.
     """
-    # users = get_objects(User)
-    users = CreateUpdateDelete(1).all_obj()
+    users = CrudUser.all_users()
 
     if not users:
         print("No users found.")

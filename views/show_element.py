@@ -1,5 +1,6 @@
 from authenification import call_auth_permission
 from controller.controller import CreateUpdateDelete
+from controller.controller_user import CrudUser
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -7,7 +8,7 @@ def show_user(user_id):
     """
     Display a specific user by their ID.
     """
-    user = CreateUpdateDelete(1).get_obj("id", user_id)
+    user = CrudUser.get_user("id", user_id)
     if not user:
         print(f"No user found with ID {user_id}.")
         return False

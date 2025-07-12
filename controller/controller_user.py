@@ -15,7 +15,6 @@ import os
 from dotenv import load_dotenv
 
 # Get the SQLAlchemy engine logger
-
 load_dotenv(dotenv_path='.env', override=True)
 engine = create_engine("sqlite:///data/data.db", echo=False)
 with engine.connect() as conn:
@@ -23,6 +22,7 @@ with engine.connect() as conn:
 
 Session = sessionmaker(bind=engine)
 session = Session()
+
 
 class CrudUser(BasicPilot):
 
@@ -54,3 +54,9 @@ class CrudUser(BasicPilot):
         if "not the permission" in msg:
             return False, f"You have {msg} to delete the user"
         return False, "You are not authenticated"
+
+    def all_users():
+        return ControllUser(session).all()
+
+    def get_user(key, field):
+        return ControllUser(session).get(key, field)
