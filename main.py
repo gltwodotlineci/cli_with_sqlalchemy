@@ -3,6 +3,7 @@ from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
+from controller.controll_contract import CrudContract
 
 import controller.controller as controller
 import views.show_list as view_all
@@ -174,8 +175,8 @@ def create_contract(user: Annotated[str, typer.Option(
                      prompt=True, callback=validator.amount_check)]):
     data = {"number": number, "amount": amount, "rest_amount": rest}
     perm = ['manager', 'admin']
-    contract, message = controller.CreateUpdateDelete(3).create_obj(
-        data, perm, client_email)
+
+    contract, message = CrudContract.create_contract(data, perm, client_email)
     if contract is None:
         print(message)
     else:
@@ -185,38 +186,45 @@ def create_contract(user: Annotated[str, typer.Option(
 
 
 @app.command()
-def update_contract_nb(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(3).update_obj(
-        key=key, field=val, field_name="number", name=name)
+def update_contract_nb(key, key_val, val):
+    updated, msg = CrudContract.update_contract(key=key, field=key_val,
+                                                field_name="number", val=val)
+    if updated:
+        print("The client has been updated")
+    else:
+        print(msg)
+
+@app.command()
+def update_contract_rest(key, key_val, val):
+    updated, msg = CrudContract.update_contract(key=key, field=key_val,
+                                                field_name="rest_amount", val=val)
+    if updated:
+        print("The client has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_contract_rest(key, val, name):
-    if key == "id":
-        val = int(val)
-        name = int(name)
-    controller.CreateUpdateDelete(3).update_obj(
-        key=key, field=val, field_name="rest_amount", name=name)
+def update_contract_signed(key, key_val, val):
+    if val == "True":
+        val = True
+    elif val == "False":
+        val = False
+    updated, msg = CrudContract.update_contract(key=key, field=key_val,
+                                                field_name="sigend", val=val)
+    if updated:
+        print("The client has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_contract_signed(key, val, signed):
-    if key == "id":
-        val = int(val)
-    if signed == "True":
-        signed = True
-    controller.CreateUpdateDelete(3).update_obj(
-        key=key, field=val, field_name="sigend", name=signed)
-
-
-@app.command()
-def erease_contract(key, val):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(3).delete_obj(key=key, field=val)
-
+def erease_contract(key, key_val):
+    delete_contract, msg = CrudContract.delete_contract(key, key_val)
+    if delete_contract:
+        print("The contract has been deleted")
+    else:
+        print(msg)
 
 """
 Event

@@ -90,8 +90,7 @@ def permission(role_list: list[str], user: User):
 def verify_client(email):
     try:
         client = session.query(Client).filter_by(email=email).first()
-        if client is not None:
-            return True
+        return client
     except Exception:
         return False
 

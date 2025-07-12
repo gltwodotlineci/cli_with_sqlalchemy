@@ -19,9 +19,6 @@ class BasicPilot:
             return None, "No permission"
         return user, ""
 
-    # def all_obj(self):
-    #     return self.controll_classe_name(self.session).all()
-
     def get_obj(self, key, field):
         return self.controll_classe_name(self.session).get(key, field)
 

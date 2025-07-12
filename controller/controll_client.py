@@ -1,17 +1,11 @@
-from models import User, Client
-from authenification import authenticate, permission_create_user, \
-    permission, verify_client
+from authenification import verify_client
 from controller.basic import BasicPilot
 from controller.client import ControllClient
 from controller.user import ControllUser
-from controller.contract import ControllContract
-from controller.event import ControllEvent
-from validator import valid_user_support
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime, timezone, timedelta
-import jwt
-import os
+
 from dotenv import load_dotenv
 
 # Get the SQLAlchemy engine logger
@@ -33,15 +27,15 @@ class CrudClient(BasicPilot):
         if user is None:
             return None, msg
         data['partner_id'] = user.id
-        if verify_client(data['email']):
+        client = verify_client(data['email'])
+        if client:
             return None, "Client allredy exist"
         return ControllClient(session).create(data), ""
     
     @classmethod
     def update_client(cls, key, field, field_name, val):
-        if field_name == "email":
-            if verify_client(val):
-                return False
+        if field_name == "email" and verify_client(val) is not None:
+            return False, "The mail you want to update allredy exist"
 
         instance = cls(ControllClient, session)
         confirm, msg = super(cls, instance).update_obj(

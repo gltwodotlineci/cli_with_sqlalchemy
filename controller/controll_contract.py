@@ -21,15 +21,38 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-class CrudClient(BasicPilot):
+class CrudContract(BasicPilot):
 
     @classmethod
-    def create_ccontract(cls, data, perm_list):
+    def create_contract(cls, data, perm_list, client_email):
         instance = cls(ControllContract, session)
         user, msg = super(cls, instance).create_obj(perm_list)
         if user is None:
             return None, msg
-        data['partner_id'] = user.id
-        if verify_client(data['email']):
-            return None, "Client allredy exist"
-        return ControllClient(session).create(data), ""
+        client = verify_client(client_email)
+        if client is None:
+            return None, "This cliend does not exist"
+        data['client_id'] = client.id
+        return ControllContract(session).create(data), ""
+
+    @classmethod
+    def update_contract(cls, key, field, field_name, val):
+        instance = cls(ControllContract, session)
+        confirm, msg = super(cls, instance).update_obj(
+            key, field, field_name, val)
+        if confirm is None:
+            if "not the permission" in msg:
+                return False, f"You have {msg} to update the user"
+            return False, "You are not authenticated"
+        return True, ""
+
+    @classmethod
+    def delete_contract(cls, key, key_val):
+        isinstance = cls(ControllContract, session)
+        confirm, msg =  super(cls, isinstance).delete_obj(key, key_val,
+                                                          ['admin', 'trade'])
+        if confirm:
+            return True, ""
+        if "not the permission" in msg:
+            return False, f"You have {msg} to delete the user"
+        return False, "You are not authenticated"
