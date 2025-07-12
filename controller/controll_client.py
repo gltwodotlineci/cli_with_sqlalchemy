@@ -63,8 +63,8 @@ class CrudClient(BasicPilot):
             return False, f"You have {msg} to delete the user"
         return False, "You are not authenticated"
 
-    def all_users():
+    def all_clients():
         return ControllClient(session).all()
 
-    def get_user(key, field):
+    def get_client(key, field):
         return ControllClient(session).get(key, field)

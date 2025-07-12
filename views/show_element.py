@@ -1,7 +1,7 @@
 from authenification import call_auth_permission
 from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
-
+from controller.controll_client import CrudClient
 
 @call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
@@ -25,7 +25,7 @@ def show_client(client_email):
     """
     Display a specific client by their email.
     """
-    client = CreateUpdateDelete(2).get_obj("email", client_email)
+    client = CrudClient.get_client("email", client_email)
     if client is None:
         print(f"No client found with email {client_email}.")
         return False

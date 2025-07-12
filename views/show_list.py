@@ -2,6 +2,7 @@ from authenification import call_auth_permission
 from controller.controller import all_contracts
 from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
+from controller.controll_client import CrudClient
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -28,7 +29,8 @@ def show_clients():
     """
     Display a list of all clients in the system.
     """
-    clients = CreateUpdateDelete(2).all_obj()
+    clients = CrudClient.all_clients()
+
     if not clients:
         print("No clients found.")
         return False
