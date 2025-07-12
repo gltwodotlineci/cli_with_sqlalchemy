@@ -23,6 +23,12 @@ session = Session()
 
 class CrudContract(BasicPilot):
 
+    def all_contracts():
+        return ControllContract(session).all()
+
+    def get_contract(key, field):
+        return ControllContract(session).get(key, field)
+
     @classmethod
     def create_contract(cls, data, perm_list, client_email):
         instance = cls(ControllContract, session)

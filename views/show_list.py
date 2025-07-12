@@ -3,6 +3,7 @@ from controller.controller import all_contracts
 from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
+from controller.controll_contract import CrudContract
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -47,7 +48,7 @@ def show_contracts(signed=None, payed=None):
     """
     Display a list of all contracts in the system.
     """
-    contracts = all_contracts(signed=signed, payed=payed)
+    contracts = CrudContract.all_contracts()
     if not contracts:
         print("No contracts found.")
         return False

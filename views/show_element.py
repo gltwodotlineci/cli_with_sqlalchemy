@@ -2,6 +2,7 @@ from authenification import call_auth_permission
 from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
+from controller.controll_contract import CrudContract
 
 @call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
@@ -42,7 +43,8 @@ def show_contract(contract_nb):
     """
     Display a specific contract by its number.
     """
-    contract = CreateUpdateDelete(3).get_obj("number", contract_nb)
+    contract = CrudContract.get_contract("number", contract_nb)
+    # contract = CreateUpdateDelete(3).get_obj("number", contract_nb)
     if not contract:
         print(f"No contract found with number {contract_nb}.")
         return False
