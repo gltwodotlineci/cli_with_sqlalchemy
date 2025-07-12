@@ -4,6 +4,7 @@ from typing_extensions import Annotated
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
 from controller.controll_contract import CrudContract
+from controller.controll_event import CrudEvent
 
 import controller.controller as controller
 import views.show_list as view_all
@@ -251,9 +252,10 @@ def create_event(user: Annotated[str, typer.Option(
               note: Annotated[str, typer.Option(prompt=True)]):
     data = {"starting_date": starting_date, "ending_date": ending_date,
             "location": location, "atendees": atendees, "note": note}
-    perm = ["trade", "admin", "support"]
-    event, message = controller.CreateUpdateDelete(4).create_obj(
-        data, perm, contract_nb=contract_nb, support_email=support_email)
+    perm_list = ["trade", "admin", "support"]
+
+    event, message = CrudEvent.create_event(data, perm_list, contract_nb, support_email)
+
     if event is None:
         print(message)
     else:
@@ -263,43 +265,52 @@ def create_event(user: Annotated[str, typer.Option(
 
 
 @app.command()
-def update_event_start(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(4).update_obj(
-        key=key, field=val, field_name="starting_date", name=name)
+def update_event_start(key, key_val, val):
+    updated, msg = CrudEvent.update_event(key=key, field=key_val,
+                                                field_name="starting_date", val=val)
+    if updated:
+        print("The event has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_event_end(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(4).update_obj(
-        key=key, field=val, field_name="ending_date", name=name)
+def update_event_end(key, key_val, val):
+    updated, msg = CrudEvent.update_event(key=key, field=key_val,
+                                                field_name="ending_date", val=val)
+    if updated:
+        print("The event has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_event_location(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(4).update_obj(
-        key=key, field=val, field_name="location", name=name)
+def update_event_location(key, key_val, val):
+    updated, msg = CrudEvent.update_event(key=key, field=key_val,
+                                                field_name="location", val=val)
+    if updated:
+        print("The event has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def update_event_atendees(key, val, name):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(4).update_obj(
-        key=key, field=val, field_name="atendees", name=name)
+def update_event_atendees(key, key_val, val):
+    updated, msg = CrudEvent.update_event(key=key, field=key_val,
+                                                field_name="atendees", val=val)
+    if updated:
+        print("The event has been updated")
+    else:
+        print(msg)
 
 
 @app.command()
-def erease_event(key, val):
-    if key == "id":
-        val = int(val)
-    controller.CreateUpdateDelete(4).delete_obj(key=key, field=val)
-
+def erease_event(key, key_val):
+    delete_event, msg = CrudEvent.delete_event(key, key_val)
+    if delete_event:
+        print("The event has been deleted")
+    else:
+        print(msg)
 
 """
 Show

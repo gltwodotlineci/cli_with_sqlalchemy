@@ -1,14 +1,10 @@
 from authenification import verify_client
 from controller.basic import BasicPilot
-from controller.client import ControllClient
-from controller.user import ControllUser
+
 from controller.contract import ControllContract
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime, timezone, timedelta
-import jwt
-import os
 from dotenv import load_dotenv
 
 # Get the SQLAlchemy engine logger
@@ -48,15 +44,15 @@ class CrudContract(BasicPilot):
             key, field, field_name, val)
         if confirm is None:
             if "not the permission" in msg:
-                return False, f"You have {msg} to update the user"
+                return False, f"You have {msg} to update the contract"
             return False, "You are not authenticated"
         return True, ""
 
     @classmethod
     def delete_contract(cls, key, key_val):
-        isinstance = cls(ControllContract, session)
-        confirm, msg =  super(cls, isinstance).delete_obj(key, key_val,
-                                                          ['admin', 'trade'])
+        instance = cls(ControllContract, session)
+        confirm, msg =  super(cls, instance).delete_obj(key, key_val,
+                                                          ['admin', 'manager'])
         if confirm:
             return True, ""
         if "not the permission" in msg:
