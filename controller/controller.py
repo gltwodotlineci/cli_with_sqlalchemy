@@ -1,11 +1,8 @@
 from models import User
-from authenification import authenticate, permission_create_user, \
-    permission
 from controller.client import ControllClient
 from controller.user import ControllUser
 from controller.contract import ControllContract
 from controller.event import ControllEvent
-from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime, timezone, timedelta
@@ -56,82 +53,6 @@ def disconnect() -> str:
         return True, "You have been logged out successfully."
     except Exception as e:
         return False, f"An error occurred while logging out: {e}"
-
-
-class CreateUpdateDelete:
-    def __init__(self, ind):
-        self.obj_name = names.get(ind)
-        self.controll_classe = controll_classes.get(ind)
-
-    def create_obj(self, data, perm_list, client_email=None,
-                   contract_nb=None, support_email=None):
-        usr_dict = authenticate()
-        if usr_dict is None:
-            msg0 = "You are not authenticated, please login before"
-            msg1 = f" you want to create a new {self.obj_name}"
-            msg = msg0 + msg1
-            return None, msg
-
-        request_usr = session.query(User).filter_by(
-            id=usr_dict.get("id")).first()
-
-        perm, user = permission(perm_list, request_usr)
-        if perm is False:
-            msg = f"You have no credentials to create a new {self.obj_name}"
-            return None, msg
-
-        if self.obj_name == "client":
-            data['partner_id'] = user.id
-
-        if self.obj_name == "contract":
-            client = ControllClient(session).get("email", client_email)
-            if client is None:
-                msg1 = "The email of the client does not exists"
-                msg2 = ", please check again"
-                return None, f"{msg1}{msg2}"
-
-            data['client_id'] = client.id
-
-        if self.obj_name == "event":
-            contract = ControllContract(session).get("number", contract_nb)
-            support = valid_user_support(support_email)
-            if contract is None or support is None:
-                msg = "Wrong contract number or email support"
-                return None, msg
-            data["contract_id"] = contract.id
-            data["user_id"] = support.id
-            data['client_id'] = contract.client.id
-
-        return self.controll_classe(session).create(data), ""
-
-    def all_obj(self):
-        return self.controll_classe(session).all()
-
-    def get_obj(self, key, field):
-        return self.controll_classe(session).get(key, field)
-
-    def update_obj(self, key, field, field_name, name):
-        cl = self.controll_classe(session).get(key, field)
-        data = cl.__dict__
-        data[field_name] = name
-        self.controll_classe(session).update(key, field, data)
-        cl = self.controll_classe(session).get(key, field)
-
-    def delete_obj(self, key, field):
-        usr_dict = authenticate()
-        if usr_dict is None:
-            msg0 = "You are not authenticated, please login before"
-            msg1 = " you want to create a new user"
-            msg = msg0 + msg1
-            return None, msg
-
-        request_usr = session.query(User).filter_by(
-            id=usr_dict.get("id")).first()
-        if permission_create_user(request_usr) is False:
-            msg = "You have no credentials to delete the object"
-            return None, msg
-
-        self.controll_classe(session).delete(key, field)
 
 
 def all_contracts(signed=None, payed=None):

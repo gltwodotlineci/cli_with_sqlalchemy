@@ -31,7 +31,7 @@ class CrudClient(BasicPilot):
         if client:
             return None, "Client allredy exist"
         return ControllClient(session).create(data), ""
-    
+
     @classmethod
     def update_client(cls, key, field, field_name, val):
         if field_name == "email" and verify_client(val) is not None:
@@ -49,7 +49,7 @@ class CrudClient(BasicPilot):
     @classmethod
     def delete_client(cls, key, key_val):
         isinstance = cls(ControllClient, session)
-        confirm, msg =  super(cls, isinstance).delete_obj(key, key_val,
+        confirm, msg = super(cls, isinstance).delete_obj(key, key_val,
                                                           ['admin', 'trade'])
         if confirm:
             return True, ""

@@ -51,8 +51,8 @@ class CrudContract(BasicPilot):
     @classmethod
     def delete_contract(cls, key, key_val):
         instance = cls(ControllContract, session)
-        confirm, msg =  super(cls, instance).delete_obj(key, key_val,
-                                                          ['admin', 'manager'])
+        confirm, msg = super(cls, instance).delete_obj(key, key_val,
+                                                       ['admin', 'manager'])
         if confirm:
             return True, ""
         if "not the permission" in msg:

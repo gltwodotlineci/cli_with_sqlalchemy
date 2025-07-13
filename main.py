@@ -48,6 +48,7 @@ def logout():
     _, exit_msg = controller.disconnect()
     print(exit_msg)
 
+
 """
 User
 """
@@ -82,6 +83,7 @@ def update_user_name(key, key_val, val):
         print("The User has been updated")
     else:
         print(msg)
+
 
 @app.command()
 def update_user_role(key, key_val, val):
@@ -129,6 +131,7 @@ def update_client_name(key, key_val, val):
     else:
         print(msg)
 
+
 @app.command()
 def update_client_email(key, key_val, val):
     updated, msg = CrudClient.update_client(key=key, field=key_val,
@@ -142,7 +145,9 @@ def update_client_email(key, key_val, val):
 @app.command()
 def update_client_company(key, key_val, val):
     updated, msg = CrudClient.update_client(key=key,
-                                            field=key_val, field_name="company_name", val=val)
+                                            field=key_val,
+                                            field_name="company_name",
+                                            val=val)
     if updated:
         print("The client has been updated")
     else:
@@ -195,10 +200,13 @@ def update_contract_nb(key, key_val, val):
     else:
         print(msg)
 
+
 @app.command()
 def update_contract_rest(key, key_val, val):
-    updated, msg = CrudContract.update_contract(key=key, field=key_val,
-                                                field_name="rest_amount", val=val)
+    updated, msg = CrudContract.update_contract(key=key,
+                                                field=key_val,
+                                                field_name="rest_amount",
+                                                val=val)
     if updated:
         print("The client has been updated")
     else:
@@ -227,6 +235,7 @@ def erease_contract(key, key_val):
     else:
         print(msg)
 
+
 """
 Event
 """
@@ -254,7 +263,8 @@ def create_event(user: Annotated[str, typer.Option(
             "location": location, "atendees": atendees, "note": note}
     perm_list = ["trade", "admin", "support"]
 
-    event, message = CrudEvent.create_event(data, perm_list, contract_nb, support_email)
+    event, message = CrudEvent.create_event(data, perm_list,
+                                            contract_nb, support_email)
 
     if event is None:
         print(message)
@@ -266,8 +276,9 @@ def create_event(user: Annotated[str, typer.Option(
 
 @app.command()
 def update_event_start(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key, field=key_val,
-                                                field_name="starting_date", val=val)
+    updated, msg = CrudEvent.update_event(key=key,
+                                          field=key_val,
+                                          field_name="starting_date", val=val)
     if updated:
         print("The event has been updated")
     else:
@@ -276,8 +287,9 @@ def update_event_start(key, key_val, val):
 
 @app.command()
 def update_event_end(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key, field=key_val,
-                                                field_name="ending_date", val=val)
+    updated, msg = CrudEvent.update_event(key=key,
+                                          field=key_val,
+                                          field_name="ending_date", val=val)
     if updated:
         print("The event has been updated")
     else:
@@ -287,7 +299,7 @@ def update_event_end(key, key_val, val):
 @app.command()
 def update_event_location(key, key_val, val):
     updated, msg = CrudEvent.update_event(key=key, field=key_val,
-                                                field_name="location", val=val)
+                                          field_name="location", val=val)
     if updated:
         print("The event has been updated")
     else:
@@ -296,8 +308,9 @@ def update_event_location(key, key_val, val):
 
 @app.command()
 def update_event_atendees(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key, field=key_val,
-                                                field_name="atendees", val=val)
+    updated, msg = CrudEvent.update_event(key=key,
+                                          field=key_val,
+                                          field_name="atendees", val=val)
     if updated:
         print("The event has been updated")
     else:
@@ -311,6 +324,7 @@ def erease_event(key, key_val):
         print("The event has been deleted")
     else:
         print(msg)
+
 
 """
 Show

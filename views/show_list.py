@@ -1,5 +1,4 @@
 from authenification import call_auth_permission
-from controller.controller import CreateUpdateDelete
 from controller.controller_user import CrudUser
 from controller.controll_client import CrudClient
 from controller.controll_contract import CrudContract

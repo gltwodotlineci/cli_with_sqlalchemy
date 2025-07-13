@@ -1,4 +1,3 @@
-from authenification import verify_client
 from controller.basic import BasicPilot
 from validator import valid_user_support
 
@@ -51,13 +50,15 @@ class CrudEvent(BasicPilot):
             if "not the permission" in msg:
                 return False, f"You have {msg} to update the event"
             return False, "You are not authenticated"
-        return True, ""        
+        return True, ""
 
     @classmethod
     def delete_event(cls, key, key_val):
         instance = cls(ControllEvent, session)
-        confirm, msg =  super(cls, instance).delete_obj(key, key_val,
-                                                          ['admin', 'trade', 'support'])
+        confirm, msg = super(cls, instance).delete_obj(key, key_val,
+                                                       ['admin',
+                                                        'trade',
+                                                        'support'])
         if confirm:
             return True, ""
         if "not the permission" in msg:

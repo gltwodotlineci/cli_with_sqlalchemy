@@ -1,17 +1,7 @@
-from models import User
-from authenification import authenticate, permission_create_user, \
-    permission
 from controller.basic import BasicPilot
-from controller.client import ControllClient
 from controller.user import ControllUser
-from controller.contract import ControllContract
-from controller.event import ControllEvent
-from validator import valid_user_support
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from datetime import datetime, timezone, timedelta
-import jwt
-import os
 from dotenv import load_dotenv
 
 # Get the SQLAlchemy engine logger
@@ -33,7 +23,7 @@ class CrudUser(BasicPilot):
         if user is None:
             return None, msg
         return ControllUser(session).create(data), ""
-    
+
     @classmethod
     def update_user(cls, key, field, field_name, val):
         instance = cls(ControllUser, session)
@@ -48,8 +38,8 @@ class CrudUser(BasicPilot):
     @classmethod
     def delete_user(cls, key, key_val):
         isinstance = cls(ControllUser, session)
-        confirm, msg =  super(cls, isinstance).delete_obj(key, key_val,
-                                                          ['admin', 'trade'])
+        confirm, msg = super(cls, isinstance).delete_obj(key, key_val,
+                                                         ['admin', 'trade'])
         if confirm:
             return True, ""
         if "not the permission" in msg:
