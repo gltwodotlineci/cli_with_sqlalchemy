@@ -1,4 +1,4 @@
-from models import User, Client, Contract
+from models import User, Client, Contract, Event
 from controller.client import CrudClient
 from controller.user import CrudUser
 from controller.contract import CrudContract
@@ -21,8 +21,8 @@ with engine.connect() as conn:
 Session = sessionmaker(bind=engine)
 session = Session()
 
-names = {1: "user", 2: "client", 3: "contract", 4: "event"}
-controll_classes = {1: CrudUser, 2: CrudClient,
+class_names = {1: User, 2: Client, 3: Contract, 4: Event}
+crud_dict_nb = {1: CrudUser, 2: CrudClient,
                     3: CrudContract, 4: CrudEvent}
 
 
@@ -126,7 +126,21 @@ def create_event(data, contract_nb, support_email):
     data['client_id'] = contract.client.id
     event = CrudEvent(session=session).create(data)
     return event, "The new event has been created"
-            
+
+
+def update_obj(key, key_val, field_name, val, selected_cls_nb):
+    seleced_crud = crud_dict_nb[selected_cls_nb]
+    selcted_cls = class_names[selected_cls_nb]
+    sel_obj = session.query(selcted_cls).filter_by(**{key: key_val}).first()
+    data = sel_obj.__dict__
+    data[field_name] = val
+    obj_updated = seleced_crud(session).update(key, key_val, data)
+    return obj_updated
+
+def delete_obj(key, field, selected_cls_nb):
+    selcted_crud = crud_dict_nb[selected_cls_nb]
+    del_conf, msg = selcted_crud(session).delete(key, field)
+    return del_conf, msg
 
 def all_contracts(signed=None, payed=None):
     contracts = CrudContract(session).all()

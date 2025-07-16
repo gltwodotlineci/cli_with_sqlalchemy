@@ -35,12 +35,12 @@ class CrudContract:
     def all(self):
         return self.session.query(Contract).all()
 
-    def delete(self, key, field):
-        contract = self.get(key, field)
+    def delete(self, key, key_val):
+        contract = self.get(key, key_val)
         if contract:
             self.session.delete(contract)
             self.session.flush()
             self.session.commit()
-            return "The contract has been deleted"
+            return True, "The contract has been deleted"
 
-        return f"There is no contract with {key} = {field}"
+        return False, f"There is no contract with {key} = {key_val}"

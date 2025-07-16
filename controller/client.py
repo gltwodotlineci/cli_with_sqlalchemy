@@ -35,11 +35,11 @@ class CrudClient:
     def all(self):
         return self.session.query(Client).all()
 
-    def delete(self, key, field):
-        client = self.get(key, field)
+    def delete(self, key, key_val):
+        client = self.get(key, key_val)
         if client:
             self.session.delete(client)
             self.session.commit()
-            return "The client has been deleted"
+            return True, "The client has been deleted"
 
-        return f"There is no client with {key} = {field}"
+        return False, f"There is no client with {key} = {key_val}"

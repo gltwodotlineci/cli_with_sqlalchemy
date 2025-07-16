@@ -1,6 +1,7 @@
 from authenitication_authorisation import verify_user, get_actual_user, permission_create_user, check_authotication_authorisation, AuthError
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
+
 from controller.controller_user import PilotUser
 from controller.controll_client import PilotClient
 from controller.controll_contract import PilotContract
@@ -55,12 +56,7 @@ User
 
 
 @app.command()
-def create_user(
-    # user:
-    #             Annotated[str, typer.Option(
-    #                 prompt="Are authenticated",
-    #                 callback=verify_user(['admin', 'trade'], 'user'))],
-                name: Annotated[str, typer.Option(prompt=True)],
+def create_user(name: Annotated[str, typer.Option(prompt=True)],
                 email: Annotated[str, typer.Option(
                     prompt=True, callback=validator.check_valid_email)],
                 password: Annotated[str, typer.Option(
@@ -84,26 +80,39 @@ def create_user(
 
 @app.command()
 def update_user_name(key, key_val, val):
-    updated, msg = PilotUser.update_user(key=key, field=key_val,
-                                        field_name="name", val=val)
-    if updated:
-        print("The User has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="name", val=val,
+                                    selected_cls_nb=1)
+    if not updated:
+        typer.echo("Error, The User name has not been been updated")
+    typer.echo("The user name has been updated")
 
 
 @app.command()
 def update_user_role(key, key_val, val):
-    PilotUser.update_user(key=key, field=key_val, field_name="role", val=val)
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="role", val=val,
+                                    selected_cls_nb=1)
+    if not updated:
+        typer.echo("Error, The User role has not been been updated")
+    typer.echo("The user role has been updated")
 
 
 @app.command()
-def erease_user(key, val):
-    delete_usr, msg = PilotUser.delete_user(key, val)
-    if delete_usr:
-        print("The User has been deleted")
-    else:
-        print(msg)
+def erease_user(key, key_val):
+    del_usr_conf, msg = controller.delete_obj(key, key_val, 1)
+    typer.echo(msg)
+    return del_usr_conf
 
 
 """
@@ -112,14 +121,10 @@ Client
 
 
 @app.command()
-def create_client(
-    # user: Annotated[str, typer.Option(
-    # prompt="Are authenticated",
-    # callback=verify_user(["trade", "admin"], 'client'))],
-               full_name: Annotated[str, typer.Option(prompt=True,)],
-               email: Annotated[str, typer.Option(
-                   prompt=True, callback=validator.check_valid_email)],
-               company_name: Annotated[str, typer.Option(prompt=True)]):
+def create_client(full_name: Annotated[str, typer.Option(prompt=True,)],
+                  email: Annotated[str, typer.Option(
+                      prompt=True, callback=validator.check_valid_email)],
+                  company_name: Annotated[str, typer.Option(prompt=True)]):
     try:
         check_authotication_authorisation(role=["admin", "trade"])
     except AuthError as e:
@@ -138,43 +143,57 @@ def create_client(
 
 @app.command()
 def update_client_name(key, key_val, val):
-    updated, msg = PilotClient.update_client(key=key, field=key_val,
-                                            field_name="full_name", val=val)
-    if updated:
-        print("The client has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="name", val=val,
+                                    selected_cls_nb=2)
+
+    if not updated:
+        typer.echo("Error, The client name has not been been updated")
+    typer.echo("The client name has been updated")
 
 
 @app.command()
 def update_client_email(key, key_val, val):
-    updated, msg = PilotClient.update_client(key=key, field=key_val,
-                                            field_name="email", val=val)
-    if updated:
-        print("The client has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="email", val=val,
+                                    selected_cls_nb=2)
+
+    if not updated:
+        typer.echo("Error, The client email has not been been updated")
+    typer.echo("The client email has been updated")
 
 
 @app.command()
 def update_client_company(key, key_val, val):
-    updated, msg = PilotClient.update_client(key=key,
-                                            field=key_val,
-                                            field_name="company_name",
-                                            val=val)
-    if updated:
-        print("The client has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="company_name", val=val,
+                                    selected_cls_nb=2)
+
+    if not updated:
+        typer.echo("Error, The company name has not been been updated")
+    typer.echo("The client's company name has been updated")
 
 
 @app.command()
 def erease_client(key, key_val):
-    delete_client, msg = PilotClient.delete_client(key, key_val)
-    if delete_client:
-        print("The Client has been deleted")
-    else:
-        print(msg)
+    del_client_conf, msg = controller.delete_obj(key, key_val, 2)
+    typer.echo(msg)
+    return del_client_conf
 
 
 """
@@ -183,17 +202,13 @@ Contract
 
 
 @app.command()
-def create_contract(
-    # user: Annotated[str, typer.Option(
-    # prompt="Are authenticated",
-    # callback=verify_user(["manager", "admin"], 'contract'))],
-                 client_email: Annotated[str, typer.Option(
-                     prompt=True, callback=validator.check_valid_email)],
-                 number: Annotated[str, typer.Option(prompt=True)],
-                 amount: Annotated[int, typer.Option(
-                     prompt=True, callback=validator.amount_check)],
-                 rest: Annotated[int, typer.Option(
-                     prompt=True, callback=validator.amount_check)]):
+def create_contract(client_email: Annotated[str, typer.Option(
+    prompt=True, callback=validator.check_valid_email)],
+                    number: Annotated[str, typer.Option(prompt=True)],
+                    amount: Annotated[int, typer.Option(
+                        prompt=True, callback=validator.amount_check)],
+                    rest: Annotated[int, typer.Option(
+                        prompt=True, callback=validator.amount_check)]):
     try:
         check_authotication_authorisation(role=["admin", "manager"])
     except AuthError as e:
@@ -213,24 +228,34 @@ def create_contract(
 
 @app.command()
 def update_contract_nb(key, key_val, val):
-    updated, msg = PilotContract.update_contract(key=key, field=key_val,
-                                                field_name="number", val=val)
-    if updated:
-        print("The client has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "manager"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="number", val=val,
+                                    selected_cls_nb=3)
+
+    if not updated:
+        typer.echo("Error, The contract number has not been been updated")
+    typer.echo("The contract number has been updated")
 
 
 @app.command()
 def update_contract_rest(key, key_val, val):
-    updated, msg = PilotContract.update_contract(key=key,
-                                                field=key_val,
-                                                field_name="rest_amount",
-                                                val=val)
-    if updated:
-        print("The client has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "manager"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="rest_amount", val=val,
+                                    selected_cls_nb=3)
+
+    if not updated:
+        typer.echo("Error, The rest amount has not been been updated")
+    typer.echo("The rest amount has been updated")
 
 
 @app.command()
@@ -239,21 +264,25 @@ def update_contract_signed(key, key_val, val):
         val = True
     elif val == "False":
         val = False
-    updated, msg = PilotContract.update_contract(key=key, field=key_val,
-                                                field_name="sigend", val=val)
-    if updated:
-        print("The client has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["admin", "manager"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="sigend", val=val,
+                                    selected_cls_nb=3)
+
+    if not updated:
+        typer.echo("Error, The signed contract has not been been updated")
+    typer.echo("The signed contract has been updated")
 
 
 @app.command()
 def erease_contract(key, key_val):
-    delete_contract, msg = PilotContract.delete_contract(key, key_val)
-    if delete_contract:
-        print("The contract has been deleted")
-    else:
-        print(msg)
+    del_client_conf, msg = controller.delete_obj(key, key_val, 3)
+    typer.echo(msg)
+    return del_client_conf
 
 
 """
@@ -262,24 +291,17 @@ Event
 
 
 @app.command()
-def create_event(
-    # user: Annotated[str, typer.Option(
-    # prompt="Are authenticated",
-    # callback=verify_user(["trade", "admin", "support"], 'event'))],
-              contract_nb: Annotated[str, typer.Option(prompt=True)],
-              starting_date:
-              Annotated[str, typer.Option(prompt=True,
-                                          callback=validator.parse_date)],
-              ending_date:
-              Annotated[str, typer.Option(prompt=True,
-                                          callback=validator.parse_date)],
-              support_email: Annotated[str, typer.Option(
-                  prompt=True, callback=validator.check_email_log)],
-              location: Annotated[str, typer.Option(prompt=True)],
-              atendees:
-              Annotated[int, typer.Option(prompt=True,
-                                          callback=validator.amount_check)],
-              note: Annotated[str, typer.Option(prompt=True)]):
+def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
+                 starting_date: Annotated[str, typer.Option(
+                     prompt=True, callback=validator.parse_date)],
+                 ending_date: Annotated[str, typer.Option(
+                     prompt=True, callback=validator.parse_date)],
+                 support_email: Annotated[str, typer.Option(
+                     prompt=True, callback=validator.check_email_log)],
+                 location: Annotated[str, typer.Option(prompt=True)],
+                 atendees: Annotated[int, typer.Option(
+                     prompt=True, callback=validator.amount_check)],
+                 note: Annotated[str, typer.Option(prompt=True)]):
 
     try:
         check_authotication_authorisation(role=["trade", "admin", "support"])
@@ -303,55 +325,74 @@ def create_event(
 
 @app.command()
 def update_event_start(key, key_val, val):
-    updated, msg = PilotEvent.update_event(key=key,
-                                          field=key_val,
-                                          field_name="starting_date", val=val)
-    if updated:
-        print("The event has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["trade", "admin", "support"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="starting_date", val=val,
+                                    selected_cls_nb=4)
+
+    if not updated:
+        typer.echo("Error, The event starting date has not been been updated")
+    typer.echo("The event starting date has been updated")
 
 
 @app.command()
 def update_event_end(key, key_val, val):
-    updated, msg = PilotEvent.update_event(key=key,
-                                          field=key_val,
-                                          field_name="ending_date", val=val)
-    if updated:
-        print("The event has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["trade", "admin", "support"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="ending_date", val=val,
+                                    selected_cls_nb=4)
+
+    if not updated:
+        typer.echo("Error, The event ending date has not been been updated")
+    typer.echo("The event ending date has been updated")
 
 
 @app.command()
 def update_event_location(key, key_val, val):
-    updated, msg = PilotEvent.update_event(key=key, field=key_val,
-                                          field_name="location", val=val)
-    if updated:
-        print("The event has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["trade", "admin", "support"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="location", val=val,
+                                    selected_cls_nb=4)
+
+    if not updated:
+        typer.echo("Error, The event location has not been been updated")
+    typer.echo("The event location has been updated")
 
 
 @app.command()
 def update_event_atendees(key, key_val, val):
-    updated, msg = PilotEvent.update_event(key=key,
-                                          field=key_val,
-                                          field_name="atendees", val=val)
-    if updated:
-        print("The event has been updated")
-    else:
-        print(msg)
+    try:
+        check_authotication_authorisation(role=["trade", "admin", "support"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    updated = controller.update_obj(key=key, key_val=key_val,
+                                    field_name="atendees", val=val,
+                                    selected_cls_nb=4)
+
+    if not updated:
+        msg = "Error, The event atendees number has not been been updated"
+        typer.echo(msg)
+    typer.echo("The event atendees number has been updated")
 
 
 @app.command()
 def erease_event(key, key_val):
-    delete_event, msg = PilotEvent.delete_event(key, key_val)
-    if delete_event:
-        print("The event has been deleted")
-    else:
-        print(msg)
-
+    del_ev_conf, msg = controller.delete_obj(key, key_val, 4)
+    typer.echo(msg)
+    return del_ev_conf
 
 """
 Show

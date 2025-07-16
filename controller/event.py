@@ -52,6 +52,6 @@ class CrudEvent:
             self.session.delete(event)
             self.session.flush()
             self.session.commit()
-            return "The event has been deleted"
+            return True, "The event has been deleted"
 
-        return f"There is no event with {key} = {field}"
+        return False, f"There is no event with {key} = {field}"
