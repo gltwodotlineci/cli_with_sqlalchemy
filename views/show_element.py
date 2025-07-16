@@ -1,15 +1,13 @@
 from authenitication_authorisation import call_auth_permission
-from controller.controller_user import PilotUser
-from controller.controll_client import PilotClient
-from controller.controll_contract import PilotContract
-from controller.controll_event import PilotEvent
+import controller.controller as controller
+
 
 @call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
     """
     Display a specific user by their ID.
     """
-    user = PilotUser.get_user("id", user_id)
+    user = controller.show_element("id", user_id, 1)
     if not user:
         print(f"No user found with ID {user_id}.")
         return False
@@ -26,7 +24,7 @@ def show_client(client_email):
     """
     Display a specific client by their email.
     """
-    client = PilotClient.get_client("email", client_email)
+    client = controller.show_element("email", client_email, 2)
     if client is None:
         print(f"No client found with email {client_email}.")
         return False
@@ -43,7 +41,7 @@ def show_contract(contract_nb):
     """
     Display a specific contract by its number.
     """
-    contract = PilotContract.get_contract("number", contract_nb)
+    contract = controller.show_element("number", contract_nb, 3)
     if not contract:
         print(f"No contract found with number {contract_nb}.")
         return False
@@ -60,7 +58,7 @@ def show_event(event_id: int):
     """
     Display a specific event by its ID.
     """
-    event = PilotEvent.get_event("id", event_id)
+    event = controller.show_element("id", event_id, 4)
     if not event:
         print(f"No event found with ID {event_id}.")
         return False

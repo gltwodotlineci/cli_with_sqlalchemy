@@ -142,6 +142,16 @@ def delete_obj(key, field, selected_cls_nb):
     del_conf, msg = selcted_crud(session).delete(key, field)
     return del_conf, msg
 
+
+def show_element(key, key_val, selected_cls_nb):
+    selcted_crud = crud_dict_nb[selected_cls_nb]
+    return selcted_crud(session).get(key, key_val)
+
+def show_all_objects(selected_cls_nb):
+    selcted_crud = crud_dict_nb[selected_cls_nb]
+    return selcted_crud(session).all()
+
+
 def all_contracts(signed=None, payed=None):
     contracts = CrudContract(session).all()
     if signed is None and payed is None:

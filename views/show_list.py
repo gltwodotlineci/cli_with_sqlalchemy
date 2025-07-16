@@ -1,8 +1,5 @@
 from authenitication_authorisation import call_auth_permission
-from controller.controller_user import PilotUser
-from controller.controll_client import PilotClient
-from controller.controll_contract import PilotContract
-from controller.controll_event import PilotEvent
+import controller.controller as controller
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -11,7 +8,7 @@ def show_users():
     Display a list of all users in the system.
     This function requires the user to have admin permissions.
     """
-    users = PilotUser.all_users()
+    users = controller.show_all_objects(1)
 
     if not users:
         print("No users found.")
@@ -29,7 +26,7 @@ def show_clients():
     """
     Display a list of all clients in the system.
     """
-    clients = PilotClient.all_clients()
+    clients = controller.show_all_objects(2)
 
     if not clients:
         print("No clients found.")
@@ -47,7 +44,7 @@ def show_contracts(signed=None, payed=None):
     """
     Display a list of all contracts in the system.
     """
-    contracts = PilotContract.all_contracts()
+    contracts = controller.show_all_objects(3)
     if not contracts:
         print("No contracts found.")
         return False
@@ -66,7 +63,7 @@ def show_events():
     """
     Display a list of all events in the system.
     """
-    events = PilotEvent.all_events()
+    events = controller.show_all_objects(4)
     if not events:
         print("No events found.")
         return False

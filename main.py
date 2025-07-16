@@ -2,11 +2,6 @@ from authenitication_authorisation import verify_user, get_actual_user, permissi
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
 
-from controller.controller_user import PilotUser
-from controller.controll_client import PilotClient
-from controller.controll_contract import PilotContract
-from controller.controll_event import PilotEvent
-
 import controller.controller as controller
 import views.show_list as view_all
 import validator

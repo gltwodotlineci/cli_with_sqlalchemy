@@ -15,9 +15,9 @@ class CrudContract:
         self.session.commit()
         return contract
 
-    def get(self, key, field):
+    def get(self, key, key_val):
         contract = self.session.query(Contract).filter_by(
-            **{key: field}).first()
+            **{key: key_val}).first()
         return contract
 
     def update(self, key, field, data):
