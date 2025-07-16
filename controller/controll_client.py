@@ -1,7 +1,7 @@
-from authenification import verify_client
+from authenitication_authorisation import verify_client
 from controller.basic import BasicPilot
-from controller.client import ControllClient
-from controller.user import ControllUser
+from controller.client import CrudClient
+from controller.user import CrudUser
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -18,11 +18,11 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-class CrudClient(BasicPilot):
+class PilotClient(BasicPilot):
 
     @classmethod
     def create_client(cls, data, perm_list):
-        instance = cls(ControllUser, session)
+        instance = cls(CrudUser, session)
         user, msg = super(cls, instance).create_obj(perm_list)
         if user is None:
             return None, msg
@@ -30,14 +30,14 @@ class CrudClient(BasicPilot):
         client = verify_client(data['email'])
         if client:
             return None, "Client allredy exist"
-        return ControllClient(session).create(data), ""
+        return CrudClient(session).create(data), ""
 
     @classmethod
     def update_client(cls, key, field, field_name, val):
         if field_name == "email" and verify_client(val) is not None:
             return False, "The mail you want to update allredy exist"
 
-        instance = cls(ControllClient, session)
+        instance = cls(CrudClient, session)
         confirm, msg = super(cls, instance).update_obj(
             key, field, field_name, val)
         if confirm is None:
@@ -48,7 +48,7 @@ class CrudClient(BasicPilot):
 
     @classmethod
     def delete_client(cls, key, key_val):
-        isinstance = cls(ControllClient, session)
+        isinstance = cls(CrudClient, session)
         confirm, msg = super(cls, isinstance).delete_obj(key, key_val,
                                                           ['admin', 'trade'])
         if confirm:
@@ -58,7 +58,7 @@ class CrudClient(BasicPilot):
         return False, "You are not authenticated"
 
     def all_clients():
-        return ControllClient(session).all()
+        return CrudClient(session).all()
 
     def get_client(key, field):
-        return ControllClient(session).get(key, field)
+        return CrudClient(session).get(key, field)

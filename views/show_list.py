@@ -1,8 +1,8 @@
-from authenification import call_auth_permission
-from controller.controller_user import CrudUser
-from controller.controll_client import CrudClient
-from controller.controll_contract import CrudContract
-from controller.controll_event import CrudEvent
+from authenitication_authorisation import call_auth_permission
+from controller.controller_user import PilotUser
+from controller.controll_client import PilotClient
+from controller.controll_contract import PilotContract
+from controller.controll_event import PilotEvent
 
 
 @call_auth_permission("the users list", ["admin"])
@@ -11,7 +11,7 @@ def show_users():
     Display a list of all users in the system.
     This function requires the user to have admin permissions.
     """
-    users = CrudUser.all_users()
+    users = PilotUser.all_users()
 
     if not users:
         print("No users found.")
@@ -29,7 +29,7 @@ def show_clients():
     """
     Display a list of all clients in the system.
     """
-    clients = CrudClient.all_clients()
+    clients = PilotClient.all_clients()
 
     if not clients:
         print("No clients found.")
@@ -47,7 +47,7 @@ def show_contracts(signed=None, payed=None):
     """
     Display a list of all contracts in the system.
     """
-    contracts = CrudContract.all_contracts()
+    contracts = PilotContract.all_contracts()
     if not contracts:
         print("No contracts found.")
         return False
@@ -66,7 +66,7 @@ def show_events():
     """
     Display a list of all events in the system.
     """
-    events = CrudEvent.all_events()
+    events = PilotEvent.all_events()
     if not events:
         print("No events found.")
         return False

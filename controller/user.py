@@ -2,7 +2,7 @@ from models import User
 from sqlalchemy.orm.attributes import flag_modified
 
 
-class ControllUser:
+class CrudUser:
     """
     Add, update, delete user
     """

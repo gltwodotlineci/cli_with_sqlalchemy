@@ -1,4 +1,4 @@
-from authenification import authenticate, permission
+from authenitication_authorisation import authenticate, permission
 from models import User
 
 
@@ -7,7 +7,7 @@ class BasicPilot:
         self.controll_classe_name = controll_classe_name
         self.session = session
 
-    def create_obj(self, perm_list):
+    def create_obj(self, perm_list):#check_aut
         usr_dict = authenticate()
         if usr_dict is None:
             return None, "No authentication"
@@ -26,7 +26,7 @@ class BasicPilot:
         usr_dict = authenticate()
         if usr_dict is None:
             return None, "no authentication"
-
+        # Permission.
         cl = self.get_obj(key, field)
         data = cl.__dict__
         data[field_name] = val

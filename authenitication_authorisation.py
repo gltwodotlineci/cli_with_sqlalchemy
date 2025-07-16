@@ -17,6 +17,29 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
+class AuthError(Exception):
+    """
+    Creating new Exception
+    """
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
+
+
+def check_authotication_authorisation(role=None):
+    """
+    Check if the user is authenticated and if he has the
+    authorisations to operate.
+    """
+    user, _ = get_actual_user()
+    if user is None:
+        raise AuthError("You are not authenticated")
+    perm, _ = permission(role, user)
+    if perm is False:
+        raise AuthError("You do not have any permission for this operation")
+    return user
+
+
 def authenticate():
     try:
         token = my_token()

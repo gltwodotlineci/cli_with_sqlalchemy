@@ -1,10 +1,10 @@
-from authenification import verify_user
+from authenitication_authorisation import verify_user, get_actual_user, permission_create_user, check_authotication_authorisation, AuthError
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
-from controller.controller_user import CrudUser
-from controller.controll_client import CrudClient
-from controller.controll_contract import CrudContract
-from controller.controll_event import CrudEvent
+from controller.controller_user import PilotUser
+from controller.controll_client import PilotClient
+from controller.controll_contract import PilotContract
+from controller.controll_event import PilotEvent
 
 import controller.controller as controller
 import views.show_list as view_all
@@ -55,10 +55,11 @@ User
 
 
 @app.command()
-def create_user(user:
-                Annotated[str, typer.Option(
-                    prompt="Are authenticated",
-                    callback=verify_user(['admin', 'trade'], 'user'))],
+def create_user(
+    # user:
+    #             Annotated[str, typer.Option(
+    #                 prompt="Are authenticated",
+    #                 callback=verify_user(['admin', 'trade'], 'user'))],
                 name: Annotated[str, typer.Option(prompt=True)],
                 email: Annotated[str, typer.Option(
                     prompt=True, callback=validator.check_valid_email)],
@@ -66,18 +67,24 @@ def create_user(user:
                     prompt=True, confirmation_prompt=True, hide_input=True)],
                 role: Annotated[str, typer.Option(
                     prompt=True, callback=validator.validate_role)]):
-    data = {"name": name, "email": email, "password": password, "role": role}
-    perm = ["admin", "trade"]
-    usr, msg = CrudUser.create_user(data=data, perm_list=perm)
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+
+    data = {"name": name, "email": email, "password": password, "role": role}  
+    usr, msg = controller.create_user(data)
     if usr is None:
-        print(msg)
-    else:
-        print(f"The new client {usr.name} has been created")
+        typer.echo(msg)
+        return
+    typer.echo(msg)
+    return
 
 
 @app.command()
 def update_user_name(key, key_val, val):
-    updated, msg = CrudUser.update_user(key=key, field=key_val,
+    updated, msg = PilotUser.update_user(key=key, field=key_val,
                                         field_name="name", val=val)
     if updated:
         print("The User has been updated")
@@ -87,12 +94,12 @@ def update_user_name(key, key_val, val):
 
 @app.command()
 def update_user_role(key, key_val, val):
-    CrudUser.update_user(key=key, field=key_val, field_name="role", val=val)
+    PilotUser.update_user(key=key, field=key_val, field_name="role", val=val)
 
 
 @app.command()
 def erease_user(key, val):
-    delete_usr, msg = CrudUser.delete_user(key, val)
+    delete_usr, msg = PilotUser.delete_user(key, val)
     if delete_usr:
         print("The User has been deleted")
     else:
@@ -105,26 +112,33 @@ Client
 
 
 @app.command()
-def create_client(user: Annotated[str, typer.Option(
-    prompt="Are authenticated",
-    callback=verify_user(["trade", "admin"], 'client'))],
+def create_client(
+    # user: Annotated[str, typer.Option(
+    # prompt="Are authenticated",
+    # callback=verify_user(["trade", "admin"], 'client'))],
                full_name: Annotated[str, typer.Option(prompt=True,)],
                email: Annotated[str, typer.Option(
                    prompt=True, callback=validator.check_valid_email)],
                company_name: Annotated[str, typer.Option(prompt=True)]):
+    try:
+        check_authotication_authorisation(role=["admin", "trade"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+    
     data = {"full_name": full_name, "email": email,
             "company_name": company_name}
-    perm = ["trade", "admin"]
-    client, message = CrudClient.create_client(data, perm)
+
+    client, msg = controller.create_client(data)
     if client is None:
-        print(message)
+        print(msg)
     else:
         print(f"The new client {client.full_name} has been created")
 
 
 @app.command()
 def update_client_name(key, key_val, val):
-    updated, msg = CrudClient.update_client(key=key, field=key_val,
+    updated, msg = PilotClient.update_client(key=key, field=key_val,
                                             field_name="full_name", val=val)
     if updated:
         print("The client has been updated")
@@ -134,7 +148,7 @@ def update_client_name(key, key_val, val):
 
 @app.command()
 def update_client_email(key, key_val, val):
-    updated, msg = CrudClient.update_client(key=key, field=key_val,
+    updated, msg = PilotClient.update_client(key=key, field=key_val,
                                             field_name="email", val=val)
     if updated:
         print("The client has been updated")
@@ -144,7 +158,7 @@ def update_client_email(key, key_val, val):
 
 @app.command()
 def update_client_company(key, key_val, val):
-    updated, msg = CrudClient.update_client(key=key,
+    updated, msg = PilotClient.update_client(key=key,
                                             field=key_val,
                                             field_name="company_name",
                                             val=val)
@@ -156,7 +170,7 @@ def update_client_company(key, key_val, val):
 
 @app.command()
 def erease_client(key, key_val):
-    delete_client, msg = CrudClient.delete_client(key, key_val)
+    delete_client, msg = PilotClient.delete_client(key, key_val)
     if delete_client:
         print("The Client has been deleted")
     else:
@@ -169,9 +183,10 @@ Contract
 
 
 @app.command()
-def create_contract(user: Annotated[str, typer.Option(
-    prompt="Are authenticated",
-    callback=verify_user(["manager", "admin"], 'contract'))],
+def create_contract(
+    # user: Annotated[str, typer.Option(
+    # prompt="Are authenticated",
+    # callback=verify_user(["manager", "admin"], 'contract'))],
                  client_email: Annotated[str, typer.Option(
                      prompt=True, callback=validator.check_valid_email)],
                  number: Annotated[str, typer.Option(prompt=True)],
@@ -179,10 +194,15 @@ def create_contract(user: Annotated[str, typer.Option(
                      prompt=True, callback=validator.amount_check)],
                  rest: Annotated[int, typer.Option(
                      prompt=True, callback=validator.amount_check)]):
-    data = {"number": number, "amount": amount, "rest_amount": rest}
-    perm = ['manager', 'admin']
+    try:
+        check_authotication_authorisation(role=["admin", "manager"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
 
-    contract, message = CrudContract.create_contract(data, perm, client_email)
+    data = {"number": number, "amount": amount, "rest_amount": rest}
+
+    contract, message = controller.create_contract(data, client_email)
     if contract is None:
         print(message)
     else:
@@ -193,7 +213,7 @@ def create_contract(user: Annotated[str, typer.Option(
 
 @app.command()
 def update_contract_nb(key, key_val, val):
-    updated, msg = CrudContract.update_contract(key=key, field=key_val,
+    updated, msg = PilotContract.update_contract(key=key, field=key_val,
                                                 field_name="number", val=val)
     if updated:
         print("The client has been updated")
@@ -203,7 +223,7 @@ def update_contract_nb(key, key_val, val):
 
 @app.command()
 def update_contract_rest(key, key_val, val):
-    updated, msg = CrudContract.update_contract(key=key,
+    updated, msg = PilotContract.update_contract(key=key,
                                                 field=key_val,
                                                 field_name="rest_amount",
                                                 val=val)
@@ -219,7 +239,7 @@ def update_contract_signed(key, key_val, val):
         val = True
     elif val == "False":
         val = False
-    updated, msg = CrudContract.update_contract(key=key, field=key_val,
+    updated, msg = PilotContract.update_contract(key=key, field=key_val,
                                                 field_name="sigend", val=val)
     if updated:
         print("The client has been updated")
@@ -229,7 +249,7 @@ def update_contract_signed(key, key_val, val):
 
 @app.command()
 def erease_contract(key, key_val):
-    delete_contract, msg = CrudContract.delete_contract(key, key_val)
+    delete_contract, msg = PilotContract.delete_contract(key, key_val)
     if delete_contract:
         print("The contract has been deleted")
     else:
@@ -242,9 +262,10 @@ Event
 
 
 @app.command()
-def create_event(user: Annotated[str, typer.Option(
-    prompt="Are authenticated",
-    callback=verify_user(["trade", "admin", "support"], 'event'))],
+def create_event(
+    # user: Annotated[str, typer.Option(
+    # prompt="Are authenticated",
+    # callback=verify_user(["trade", "admin", "support"], 'event'))],
               contract_nb: Annotated[str, typer.Option(prompt=True)],
               starting_date:
               Annotated[str, typer.Option(prompt=True,
@@ -259,12 +280,18 @@ def create_event(user: Annotated[str, typer.Option(
               Annotated[int, typer.Option(prompt=True,
                                           callback=validator.amount_check)],
               note: Annotated[str, typer.Option(prompt=True)]):
+
+    try:
+        check_authotication_authorisation(role=["trade", "admin", "support"])
+    except AuthError as e:
+        typer.echo(f"{e}")
+        return
+
     data = {"starting_date": starting_date, "ending_date": ending_date,
             "location": location, "atendees": atendees, "note": note}
-    perm_list = ["trade", "admin", "support"]
 
-    event, message = CrudEvent.create_event(data, perm_list,
-                                            contract_nb, support_email)
+    event, message = controller.create_event(data, contract_nb,
+                                                support_email)
 
     if event is None:
         print(message)
@@ -276,7 +303,7 @@ def create_event(user: Annotated[str, typer.Option(
 
 @app.command()
 def update_event_start(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key,
+    updated, msg = PilotEvent.update_event(key=key,
                                           field=key_val,
                                           field_name="starting_date", val=val)
     if updated:
@@ -287,7 +314,7 @@ def update_event_start(key, key_val, val):
 
 @app.command()
 def update_event_end(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key,
+    updated, msg = PilotEvent.update_event(key=key,
                                           field=key_val,
                                           field_name="ending_date", val=val)
     if updated:
@@ -298,7 +325,7 @@ def update_event_end(key, key_val, val):
 
 @app.command()
 def update_event_location(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key, field=key_val,
+    updated, msg = PilotEvent.update_event(key=key, field=key_val,
                                           field_name="location", val=val)
     if updated:
         print("The event has been updated")
@@ -308,7 +335,7 @@ def update_event_location(key, key_val, val):
 
 @app.command()
 def update_event_atendees(key, key_val, val):
-    updated, msg = CrudEvent.update_event(key=key,
+    updated, msg = PilotEvent.update_event(key=key,
                                           field=key_val,
                                           field_name="atendees", val=val)
     if updated:
@@ -319,7 +346,7 @@ def update_event_atendees(key, key_val, val):
 
 @app.command()
 def erease_event(key, key_val):
-    delete_event, msg = CrudEvent.delete_event(key, key_val)
+    delete_event, msg = PilotEvent.delete_event(key, key_val)
     if delete_event:
         print("The event has been deleted")
     else:

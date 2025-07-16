@@ -3,7 +3,7 @@ from sqlalchemy.orm.attributes import flag_modified
 from datetime import datetime
 
 
-class ControllEvent:
+class CrudEvent:
     """
     Add, update, delete user
     """

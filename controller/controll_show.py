@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models import User, Client, Contract
-from authenification import authenticate
+from authenitication_authorisation import authenticate
 from sqlalchemy.exc import SAWarning
 import warnings
 

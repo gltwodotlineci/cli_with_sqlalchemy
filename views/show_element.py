@@ -1,15 +1,15 @@
-from authenification import call_auth_permission
-from controller.controller_user import CrudUser
-from controller.controll_client import CrudClient
-from controller.controll_contract import CrudContract
-from controller.controll_event import CrudEvent
+from authenitication_authorisation import call_auth_permission
+from controller.controller_user import PilotUser
+from controller.controll_client import PilotClient
+from controller.controll_contract import PilotContract
+from controller.controll_event import PilotEvent
 
 @call_auth_permission("the users list", ["admin"])
 def show_user(user_id):
     """
     Display a specific user by their ID.
     """
-    user = CrudUser.get_user("id", user_id)
+    user = PilotUser.get_user("id", user_id)
     if not user:
         print(f"No user found with ID {user_id}.")
         return False
@@ -26,7 +26,7 @@ def show_client(client_email):
     """
     Display a specific client by their email.
     """
-    client = CrudClient.get_client("email", client_email)
+    client = PilotClient.get_client("email", client_email)
     if client is None:
         print(f"No client found with email {client_email}.")
         return False
@@ -43,7 +43,7 @@ def show_contract(contract_nb):
     """
     Display a specific contract by its number.
     """
-    contract = CrudContract.get_contract("number", contract_nb)
+    contract = PilotContract.get_contract("number", contract_nb)
     if not contract:
         print(f"No contract found with number {contract_nb}.")
         return False
@@ -60,7 +60,7 @@ def show_event(event_id: int):
     """
     Display a specific event by its ID.
     """
-    event = CrudEvent.get_event("id", event_id)
+    event = PilotEvent.get_event("id", event_id)
     if not event:
         print(f"No event found with ID {event_id}.")
         return False

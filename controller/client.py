@@ -2,7 +2,7 @@ from models import Client
 from sqlalchemy.orm.attributes import flag_modified
 
 
-class ControllClient:
+class CrudClient:
     """
     Add, update, delete client
     """
@@ -25,11 +25,11 @@ class ControllClient:
         client.full_name = data["full_name"]
         flag_modified(client, "full_name")
         client.email = data['email']
-        flag_modified(client, "email")
+        # flag_modified(client, "email")
         client.company_name = data["company_name"]
-        flag_modified(client, "company_name")
+        # flag_modified(client, "company_name")
 
-        self.session.flush()
+        # self.session.flush()
         self.session.commit()
 
     def all(self):

@@ -1,8 +1,8 @@
 from controller.basic import BasicPilot
 from validator import valid_user_support
 
-from controller.event import ControllEvent
-from controller.contract import ControllContract
+from controller.event import CrudEvent
+from controller.contract import CrudContract
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -18,17 +18,17 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-class CrudEvent(BasicPilot):
+class PilotEvent(BasicPilot):
 
     def all_events():
-        return ControllEvent(session).all()
+        return CrudEvent(session).all()
 
     def get_event(key, field):
-        return ControllEvent(session).get(key, field)
+        return CrudEvent(session).get(key, field)
 
     @classmethod
     def create_event(cls, data, perm_list, contract_nb, support_email):
-        contract = ControllContract(session).get("number", contract_nb)
+        contract = CrudContract(session).get("number", contract_nb)
         support = valid_user_support(support_email)
         if contract is None or support is None:
             msg = "Wrong contract number or email support"
@@ -37,13 +37,13 @@ class CrudEvent(BasicPilot):
         data["user_id"] = support.id
         data['client_id'] = contract.client.id
 
-        instance = cls(ControllEvent, session)
+        instance = cls(CrudEvent, session)
         _, msg = super(cls, instance).create_obj(perm_list)
-        return ControllEvent(session).create(data), ""
+        return CrudEvent(session).create(data), ""
 
     @classmethod
     def update_event(cls, key, field, field_name, val):
-        instance = cls(ControllEvent, session)
+        instance = cls(CrudEvent, session)
         confirm, msg = super(cls, instance).update_obj(
             key, field, field_name, val)
         if confirm is None:
@@ -54,7 +54,7 @@ class CrudEvent(BasicPilot):
 
     @classmethod
     def delete_event(cls, key, key_val):
-        instance = cls(ControllEvent, session)
+        instance = cls(CrudEvent, session)
         confirm, msg = super(cls, instance).delete_obj(key, key_val,
                                                        ['admin',
                                                         'trade',

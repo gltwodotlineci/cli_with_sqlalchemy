@@ -1,23 +1,35 @@
-import pytest
-from controller.controller import CreateUpdateDelete
 from unittest.mock import patch, MagicMock
+from contextlib import contextmanager
 from typer.testing import CliRunner
 from main import app
+import pytest
+
 
 runner = CliRunner()
 
-@pytest.mark.parametrize("name, email, password, role",
-                         [('Aqif', 'Aq@mail.fr', '123', 'admin')])
-def test_create_user(name, email, password, role):
-    
-    data = {'name': name, 'email': email, 'password': password, 'role': role}
-    perm = ['admin', 'trade']
-    mock_new_user = MagicMock(**data)
 
-    with patch('controller.controller.CreateUpdateDelete.create_obj',
-               return_value=(mock_new_user, "")):
-        result = CreateUpdateDelete(1).create_obj(data)
+@pytest.mark.parametrize("name, email, msg, exit, auth, perm, password, role",
+                         [('Aqif', 'gl9@mail.fr', 'The new user Aqif', 0,
+                           True, True, '123', 'trade'),
+                          ('Anna', 'an@mail.fr', 'No permission', 0, True,
+                           False, '123', 'support'),
+                          ('Marko', 'mar@mail.fr', 'no authentication', 0,
+                           False, False, '123', 'trade')])
+def test_usr(name, email, msg, exit, auth, perm, password, role):
+    dt_input = f"{name}\n{email}\n{password}\n{password}\n{role}"
 
-    assert 1 == 1
-    assert result[0] == mock_new_user
+    mock_usr = MagicMock()
+    mock_usr.name = name
+    mock_usr.email = email
+    return_val = (mock_usr, "")
 
+    if auth is False:
+        return_val = (None, "no authentication")
+    if auth is True and perm is False:
+        return_val = (None, "No permission")
+
+    with patch('main.CrudUser.create_user',
+               return_value=return_val):
+        res = runner.invoke(app, ['create-user'], input=dt_input)
+    assert res.exit_code == exit
+    assert msg in res.output

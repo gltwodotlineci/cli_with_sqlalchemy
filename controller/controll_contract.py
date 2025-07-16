@@ -1,7 +1,7 @@
-from authenification import verify_client
+from authenitication_authorisation import verify_client
 from controller.basic import BasicPilot
 
-from controller.contract import ControllContract
+from controller.contract import CrudContract
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -17,17 +17,17 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-class CrudContract(BasicPilot):
+class PilotContract(BasicPilot):
 
     def all_contracts():
-        return ControllContract(session).all()
+        return CrudContract(session).all()
 
     def get_contract(key, field):
-        return ControllContract(session).get(key, field)
+        return CrudContract(session).get(key, field)
 
     @classmethod
     def create_contract(cls, data, perm_list, client_email):
-        instance = cls(ControllContract, session)
+        instance = cls(CrudContract, session)
         user, msg = super(cls, instance).create_obj(perm_list)
         if user is None:
             return None, msg
@@ -35,11 +35,11 @@ class CrudContract(BasicPilot):
         if client is None:
             return None, "This cliend does not exist"
         data['client_id'] = client.id
-        return ControllContract(session).create(data), ""
+        return CrudContract(session).create(data), ""
 
     @classmethod
     def update_contract(cls, key, field, field_name, val):
-        instance = cls(ControllContract, session)
+        instance = cls(CrudContract, session)
         confirm, msg = super(cls, instance).update_obj(
             key, field, field_name, val)
         if confirm is None:
@@ -50,7 +50,7 @@ class CrudContract(BasicPilot):
 
     @classmethod
     def delete_contract(cls, key, key_val):
-        instance = cls(ControllContract, session)
+        instance = cls(CrudContract, session)
         confirm, msg = super(cls, instance).delete_obj(key, key_val,
                                                        ['admin', 'manager'])
         if confirm:

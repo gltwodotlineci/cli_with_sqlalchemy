@@ -1,5 +1,5 @@
 from controller.basic import BasicPilot
-from controller.user import ControllUser
+from controller.user import CrudUser
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
@@ -14,19 +14,19 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-class CrudUser(BasicPilot):
+class PilotUser(BasicPilot):
 
     @classmethod
     def create_user(cls, data, perm_list):
-        instance = cls(ControllUser, session)
+        instance = cls(CrudUser, session)
         user, msg = super(cls, instance).create_obj(perm_list)
         if user is None:
             return None, msg
-        return ControllUser(session).create(data), ""
+        return CrudUser(session).create(data), ""
 
     @classmethod
     def update_user(cls, key, field, field_name, val):
-        instance = cls(ControllUser, session)
+        instance = cls(CrudUser, session)
         confirm, msg = super(cls, instance).update_obj(
             key, field, field_name, val)
         if confirm is None:
@@ -37,7 +37,7 @@ class CrudUser(BasicPilot):
 
     @classmethod
     def delete_user(cls, key, key_val):
-        isinstance = cls(ControllUser, session)
+        isinstance = cls(CrudUser, session)
         confirm, msg = super(cls, isinstance).delete_obj(key, key_val,
                                                          ['admin', 'trade'])
         if confirm:
@@ -47,7 +47,7 @@ class CrudUser(BasicPilot):
         return False, "You are not authenticated"
 
     def all_users():
-        return ControllUser(session).all()
+        return CrudUser(session).all()
 
     def get_user(key, field):
-        return ControllUser(session).get(key, field)
+        return CrudUser(session).get(key, field)

@@ -1,5 +1,5 @@
 from models import Client, Event
-from authenification import verify_authentication_permission
+from authenitication_authorisation import verify_authentication_permission
 from controller.controll_show import get_my_clients_or_events, get_my_contracts
 
 
