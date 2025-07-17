@@ -23,7 +23,7 @@ session = Session()
 
 class_names = {1: User, 2: Client, 3: Contract, 4: Event}
 crud_dict_nb = {1: CrudUser, 2: CrudClient,
-                    3: CrudContract, 4: CrudEvent}
+                3: CrudContract, 4: CrudEvent}
 
 
 def login_usr(email: str, password) -> User | None:
@@ -137,6 +137,7 @@ def update_obj(key, key_val, field_name, val, selected_cls_nb):
     obj_updated = seleced_crud(session).update(key, key_val, data)
     return obj_updated
 
+
 def delete_obj(key, field, selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]
     del_conf, msg = selcted_crud(session).delete(key, field)
@@ -146,6 +147,7 @@ def delete_obj(key, field, selected_cls_nb):
 def show_element(key, key_val, selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]
     return selcted_crud(session).get(key, key_val)
+
 
 def show_all_objects(selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]

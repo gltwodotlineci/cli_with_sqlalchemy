@@ -7,7 +7,7 @@ class BasicPilot:
         self.controll_classe_name = controll_classe_name
         self.session = session
 
-    def create_obj(self, perm_list):#check_aut
+    def create_obj(self, perm_list):
         usr_dict = authenticate()
         if usr_dict is None:
             return None, "No authentication"

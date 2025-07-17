@@ -8,6 +8,7 @@ import warnings
 import jwt
 import os
 import typer
+import functools
 
 warnings.filterwarnings("ignore", category=SAWarning)
 
@@ -17,27 +18,27 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-class AuthError(Exception):
-    """
-    Creating new Exception
-    """
-    def __init__(self, message):
-        super().__init__(message)
-        self.message = message
+# class AuthError(Exception):
+#     """
+#     Creating new Exception
+#     """
+#     def __init__(self, message):
+#         super().__init__(message)
+#         self.message = message
 
 
-def check_authotication_authorisation(role=None):
-    """
-    Check if the user is authenticated and if he has the
-    authorisations to operate.
-    """
-    user, _ = get_actual_user()
-    if user is None:
-        raise AuthError("You are not authenticated")
-    perm, _ = permission(role, user)
-    if perm is False:
-        raise AuthError("You do not have any permission for this operation")
-    return user
+# def check_authotication_authorisation(role=None):
+#     """
+#     Check if the user is authenticated and if he has the
+#     authorisations to operate.
+#     """
+#     user, _ = get_actual_user()
+#     if user is None:
+#         raise AuthError("You are not authenticated")
+#     perm, _ = permission(role, user)
+#     if perm is False:
+#         raise AuthError("You do not have any permission for this operation")
+#     return user
 
 
 def authenticate():
@@ -58,7 +59,7 @@ def verify_authentication_permission(type_name: str,
         return msg
     perm, _ = permission(role_list, request_usr)
     if perm is False:
-        return f"You have no credentials to view {type_name}."
+        return f"You have no credentials to {type_name}"
 
 
 def call_auth_permission(type_name: str, roles: list[str]):
@@ -66,6 +67,7 @@ def call_auth_permission(type_name: str, roles: list[str]):
     Decorator to call authentication and permission checks
     """
     def decorator(func):
+        @functools.wraps(func)
         def wrapper(*args, **kwargs):
             msg = verify_authentication_permission(type_name=type_name,
                                                    role_list=roles)
@@ -116,6 +118,7 @@ def verify_client(email):
         return client
     except Exception:
         return False
+
 
 def my_token():
     txt = open('token.txt').read()

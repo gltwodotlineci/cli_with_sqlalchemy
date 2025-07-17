@@ -1,4 +1,4 @@
-from authenitication_authorisation import verify_user, get_actual_user, permission_create_user, check_authotication_authorisation, AuthError
+from authenitication_authorisation import call_auth_permission
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
 
@@ -51,6 +51,7 @@ User
 
 
 @app.command()
+@call_auth_permission("create a new user.", ["trade", "admin"])
 def create_user(name: Annotated[str, typer.Option(prompt=True)],
                 email: Annotated[str, typer.Option(
                     prompt=True, callback=validator.check_valid_email)],
@@ -58,13 +59,10 @@ def create_user(name: Annotated[str, typer.Option(prompt=True)],
                     prompt=True, confirmation_prompt=True, hide_input=True)],
                 role: Annotated[str, typer.Option(
                     prompt=True, callback=validator.validate_role)]):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
-
-    data = {"name": name, "email": email, "password": password, "role": role}  
+    """
+    Using given data to create new user by calling create obj from controller.
+    """
+    data = {"name": name, "email": email, "password": password, "role": role}
     usr, msg = controller.create_user(data)
     if usr is None:
         typer.echo(msg)
@@ -74,12 +72,12 @@ def create_user(name: Annotated[str, typer.Option(prompt=True)],
 
 
 @app.command()
+@call_auth_permission("update the user.", ["trade", "admin"])
 def update_user_name(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update User name, by choosing objects identifier field
+    and the new name
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="name", val=val,
                                     selected_cls_nb=1)
@@ -89,12 +87,12 @@ def update_user_name(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the user.", ["trade", "admin"])
 def update_user_role(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update User role, by choosing objects identifier field
+    and the new role
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="role", val=val,
                                     selected_cls_nb=1)
@@ -104,6 +102,7 @@ def update_user_role(key, key_val, val):
 
 
 @app.command()
+# @call_auth_permission("delete an existing user.", ["admin"])
 def erease_user(key, key_val):
     del_usr_conf, msg = controller.delete_obj(key, key_val, 1)
     typer.echo(msg)
@@ -116,16 +115,16 @@ Client
 
 
 @app.command()
+@call_auth_permission("create a new client", ["trade", "admin"])
 def create_client(full_name: Annotated[str, typer.Option(prompt=True,)],
                   email: Annotated[str, typer.Option(
                       prompt=True, callback=validator.check_valid_email)],
                   company_name: Annotated[str, typer.Option(prompt=True)]):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
-    
+    """
+    Using given data to create new client by calling
+    create obj from controller.
+    """
+
     data = {"full_name": full_name, "email": email,
             "company_name": company_name}
 
@@ -137,12 +136,12 @@ def create_client(full_name: Annotated[str, typer.Option(prompt=True,)],
 
 
 @app.command()
+@call_auth_permission("update the client.", ["trade", "admin"])
 def update_client_name(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update Client name, by choosing objects identifier field
+    and the new name
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="name", val=val,
                                     selected_cls_nb=2)
@@ -153,12 +152,12 @@ def update_client_name(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the client.", ["trade", "admin"])
 def update_client_email(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update Client email, by choosing objects identifier field
+    and the new email
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="email", val=val,
                                     selected_cls_nb=2)
@@ -169,12 +168,12 @@ def update_client_email(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the client.", ["trade", "admin"])
 def update_client_company(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "trade"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update Client company name, by choosing objects identifier field
+    and the new company name
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="company_name", val=val,
                                     selected_cls_nb=2)
@@ -197,6 +196,7 @@ Contract
 
 
 @app.command()
+@call_auth_permission("create a new contract", ["manager", "admin"])
 def create_contract(client_email: Annotated[str, typer.Option(
     prompt=True, callback=validator.check_valid_email)],
                     number: Annotated[str, typer.Option(prompt=True)],
@@ -204,11 +204,10 @@ def create_contract(client_email: Annotated[str, typer.Option(
                         prompt=True, callback=validator.amount_check)],
                     rest: Annotated[int, typer.Option(
                         prompt=True, callback=validator.amount_check)]):
-    try:
-        check_authotication_authorisation(role=["admin", "manager"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Using given data to create new contract by calling
+    create obj from controller.
+    """
 
     data = {"number": number, "amount": amount, "rest_amount": rest}
 
@@ -222,12 +221,12 @@ def create_contract(client_email: Annotated[str, typer.Option(
 
 
 @app.command()
+@call_auth_permission("update the contract numbe.", ["manager", "admin"])
 def update_contract_nb(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "manager"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update Contract number, by choosing objects identifier field
+    and the new number
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="number", val=val,
                                     selected_cls_nb=3)
@@ -238,12 +237,12 @@ def update_contract_nb(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the rest of amount.", ["manager", "admin"])
 def update_contract_rest(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["admin", "manager"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update Contract amount rest to pay, by choosing objects identifier field
+    and the new number
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="rest_amount", val=val,
                                     selected_cls_nb=3)
@@ -254,16 +253,16 @@ def update_contract_rest(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the contract's state.", ["manager", "admin"])
 def update_contract_signed(key, key_val, val):
+    """
+    Update Contract state (signed or not), by choosing objects
+    identifier field and the new number
+    """
     if val == "True":
         val = True
     elif val == "False":
         val = False
-    try:
-        check_authotication_authorisation(role=["admin", "manager"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="sigend", val=val,
                                     selected_cls_nb=3)
@@ -286,6 +285,7 @@ Event
 
 
 @app.command()
+@call_auth_permission("create a new event", ["trade", "admin", "support"])
 def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
                  starting_date: Annotated[str, typer.Option(
                      prompt=True, callback=validator.parse_date)],
@@ -297,18 +297,15 @@ def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
                  atendees: Annotated[int, typer.Option(
                      prompt=True, callback=validator.amount_check)],
                  note: Annotated[str, typer.Option(prompt=True)]):
-
-    try:
-        check_authotication_authorisation(role=["trade", "admin", "support"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Using given data to create new event by calling
+    create obj from controller.
+    """
 
     data = {"starting_date": starting_date, "ending_date": ending_date,
             "location": location, "atendees": atendees, "note": note}
 
-    event, message = controller.create_event(data, contract_nb,
-                                                support_email)
+    event, message = controller.create_event(data, contract_nb, support_email)
 
     if event is None:
         print(message)
@@ -319,12 +316,13 @@ def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
 
 
 @app.command()
+@call_auth_permission("update the event's starting date.",
+                      ["trade", "admin", "support"])
 def update_event_start(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["trade", "admin", "support"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update event starting date, by choosing objects identifier field
+    and the new starting date
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="starting_date", val=val,
                                     selected_cls_nb=4)
@@ -335,12 +333,13 @@ def update_event_start(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the event's ending date.",
+                      ["trade", "admin", "support"])
 def update_event_end(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["trade", "admin", "support"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update event ending date, by choosing objects identifier field
+    and the new ending date
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="ending_date", val=val,
                                     selected_cls_nb=4)
@@ -351,12 +350,13 @@ def update_event_end(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the event's location.",
+                      ["trade", "admin", "support"])
 def update_event_location(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["trade", "admin", "support"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update event location, by choosing objects identifier field
+    and the new location
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="location", val=val,
                                     selected_cls_nb=4)
@@ -367,12 +367,13 @@ def update_event_location(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("update the event's atendees number.",
+                      ["trade", "admin", "support"])
 def update_event_atendees(key, key_val, val):
-    try:
-        check_authotication_authorisation(role=["trade", "admin", "support"])
-    except AuthError as e:
-        typer.echo(f"{e}")
-        return
+    """
+    Update event atendees number, by choosing objects identifier field
+    and the new atendees number
+    """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="atendees", val=val,
                                     selected_cls_nb=4)
@@ -388,6 +389,7 @@ def erease_event(key, key_val):
     del_ev_conf, msg = controller.delete_obj(key, key_val, 4)
     typer.echo(msg)
     return del_ev_conf
+
 
 """
 Show
