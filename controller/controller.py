@@ -56,7 +56,7 @@ def disconnect() -> str:
         return False, f"An error occurred while logging out: {e}"
 
 
-def create_user(data: dict) -> User:
+def create_user(data: dict, session) -> User:
     """
     Verifying if the new user is unique than creating and sending it
     """

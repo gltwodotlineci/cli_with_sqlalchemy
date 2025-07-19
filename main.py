@@ -12,6 +12,19 @@ import typer
 import sentry_sdk
 import os
 import dotenv
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+# Get the SQLAlchemy engine logger
+
+load_dotenv(dotenv_path='.env', override=True)
+engine = create_engine("sqlite:///data/data.db", echo=False)
+with engine.connect() as conn:
+    print("  ")
+
+Session = sessionmaker(bind=engine)
+session = Session()
+
 
 dotenv.load_dotenv('.env')
 
@@ -63,7 +76,7 @@ def create_user(name: Annotated[str, typer.Option(prompt=True)],
     Using given data to create new user by calling create obj from controller.
     """
     data = {"name": name, "email": email, "password": password, "role": role}
-    usr, msg = controller.create_user(data)
+    usr, msg = controller.create_user(data, session)
     if usr is None:
         typer.echo(msg)
         return
