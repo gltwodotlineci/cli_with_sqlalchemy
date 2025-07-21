@@ -128,7 +128,7 @@ def create_event(data, contract_nb, support_email):
     return event, "The new event has been created"
 
 
-def update_obj(key, key_val, field_name, val, selected_cls_nb):
+def update_obj(key, key_val, field_name, val, selected_cls_nb, session):
     seleced_crud = crud_dict_nb[selected_cls_nb]
     selcted_cls = class_names[selected_cls_nb]
     sel_obj = session.query(selcted_cls).filter_by(**{key: key_val}).first()

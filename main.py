@@ -18,12 +18,6 @@ from sqlalchemy.orm import sessionmaker
 # Get the SQLAlchemy engine logger
 
 load_dotenv(dotenv_path='.env', override=True)
-engine = create_engine("sqlite:///data/data.db", echo=False)
-with engine.connect() as conn:
-    print("  ")
-
-Session = sessionmaker(bind=engine)
-session = Session()
 
 
 dotenv.load_dotenv('.env')
@@ -36,6 +30,13 @@ sentry_sdk.init(
 )
 
 app = typer.Typer()
+
+
+engine = create_engine("sqlite:///data/data.db", echo=False)
+
+Session = sessionmaker(bind=engine)
+session = Session()
+
 
 
 @app.command()
@@ -76,7 +77,9 @@ def create_user(name: Annotated[str, typer.Option(prompt=True)],
     Using given data to create new user by calling create obj from controller.
     """
     data = {"name": name, "email": email, "password": password, "role": role}
+
     usr, msg = controller.create_user(data, session)
+
     if usr is None:
         typer.echo(msg)
         return
@@ -92,8 +95,8 @@ def update_user_name(key, key_val, val):
     and the new name
     """
     updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="name", val=val,
-                                    selected_cls_nb=1)
+                                    val=val, field_name="name",
+                                    selected_cls_nb=1, sessi=session)
     if not updated:
         typer.echo("Error, The User name has not been been updated")
     typer.echo("The user name has been updated")

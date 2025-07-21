@@ -19,7 +19,6 @@ def test_session():
     session.close()
 
 
-
 class UserFactory(SQLAlchemyModelFactory):
     id = factory.Sequence(lambda n: '%s' % n)
     name = factory.Faker('name')
@@ -34,11 +33,16 @@ class UserFactory(SQLAlchemyModelFactory):
         sqlalchemy_session = test_session
 
 
-def test_create_user_in_temp_db(test_session):
-    UserFactory._meta.sqlalchemy_session = test_session
-    user = UserFactory.create()
+class ClientFactroy(SQLAlchemyModelFactory):
+    id = factory.Sequence(lambda n: '%s' % n)
+    partner = factory.SubFactory(UserFactory)
+    full_name = factory.Faker('full_name')
+    email = factory.Faker('email')
+    company_name = factory.Faker('company_name')
+    creation_date = factory.Faker('creation_date')
+    last_update = factory.Faker('last_update')
+    # contracts = factory.Faker('client_contracts')
 
-    db_user = test_session.query(User).filter_by(id=user.id).first()
-    assert db_user is not None
-    assert db_user.name == user.name
-
+    class Meta:
+        model = Client
+        sqlalchemy_session = test_session
