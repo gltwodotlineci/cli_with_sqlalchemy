@@ -33,14 +33,14 @@ class UserFactory(SQLAlchemyModelFactory):
         sqlalchemy_session = test_session
 
 
-class ClientFactroy(SQLAlchemyModelFactory):
+class ClientFactory(SQLAlchemyModelFactory):
     id = factory.Sequence(lambda n: '%s' % n)
-    partner = factory.SubFactory(UserFactory)
-    full_name = factory.Faker('full_name')
+    user = factory.SubFactory(UserFactory)
+    full_name = factory.Faker('name')
     email = factory.Faker('email')
-    company_name = factory.Faker('company_name')
-    creation_date = factory.Faker('creation_date')
-    last_update = factory.Faker('last_update')
+    company_name = factory.Faker('company')
+    cration_date = factory.Faker('date_time_this_decade')
+    last_update = factory.Faker('date_time_this_decade')
     # contracts = factory.Faker('client_contracts')
 
     class Meta:

@@ -22,12 +22,14 @@ class CrudUser:
 
     def update(self, key, key_val, data):
         user = self.get(key, key_val)
-        user.name = data["name"]
-        flag_modified(user, "name")
-        user.company_name = data["role"]
-        flag_modified(user, "role")
+        for key, val in data.items():
+            setattr(user, key, val)
+        # user.name = data["name"]
+        # flag_modified(user, "name")
+        # # user.company_name = data["role"]
+        # flag_modified(user, "role")
 
-        self.session.flush()
+        # self.session.refresh(user)
         self.session.commit()
 
     def all(self):

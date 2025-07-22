@@ -94,12 +94,13 @@ def update_user_name(key, key_val, val):
     Update User name, by choosing objects identifier field
     and the new name
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    val=val, field_name="name",
-                                    selected_cls_nb=1, sessi=session)
-    if not updated:
-        typer.echo("Error, The User name has not been been updated")
-    typer.echo("The user name has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val,
+                                        val=val, field_name="name",
+                                        selected_cls_nb=1, session=session)
+        typer.echo("The user name has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the user has not been updated")
 
 
 @app.command()
@@ -144,7 +145,7 @@ def create_client(full_name: Annotated[str, typer.Option(prompt=True,)],
     data = {"full_name": full_name, "email": email,
             "company_name": company_name}
 
-    client, msg = controller.create_client(data)
+    client, msg = controller.create_client(data, session)
     if client is None:
         print(msg)
     else:
@@ -501,4 +502,7 @@ def my_events():
 
 
 if __name__ == "__main__":
+    # context manager
+    # with gest_seesion as session:
+    #     app()
     app()

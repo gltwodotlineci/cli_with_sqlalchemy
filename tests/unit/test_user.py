@@ -1,15 +1,15 @@
 from tests.test_models_db import UserFactory
 from models import Base, User
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
 from main import app, update_user_name
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
+from tests.unit.test_client import patch_user_client
 import pytest
-import tests.test_models_db as test_db
-import controller.controller as controller
+
 
 runner = CliRunner()
 
@@ -37,11 +37,10 @@ def patch_user():
             test_session.commit()
 
         with patch('authenitication_authorisation.authenticate', return_value=dict_usr), \
-             patch('main.session', test_session), \
              patch('authenitication_authorisation.session.query') as query:
 
             query.return_value.get.return_value = mock_usr
-            yield  mock_usr
+            yield
 
     return _patch
 
@@ -67,9 +66,9 @@ def test_create_user(name, email, msg, exit, dict_usr, user_role,
     with patch_user(dict_usr, user_role, test_session):
         res = runner.invoke(app, ['create-user'], input=dt_input)
         created_usr = test_session.query(User).filter_by(email=email).first()
+
     assert res.exit_code == exit
     assert msg in res.output
-
     if created_usr:
         assert created_usr.name == name
     else:

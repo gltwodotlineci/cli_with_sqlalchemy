@@ -71,7 +71,7 @@ def create_user(data: dict, session) -> User:
         return None, f"Error {e} occured while creating the user"
 
 
-def create_client(data: dict) -> Client:
+def create_client(data: dict, session) -> Client:
     """
     Verifying uniqunes of client, creating and sending it
     """
