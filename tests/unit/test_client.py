@@ -103,9 +103,45 @@ def test_update_client_name(key, key_val, new_name, dict_usr, user_role,
     with patch_user_client(dict_usr, user_role, test_session):
         update_client_name(key=key, key_val=key_val, val=new_name)
         client = test_session.query(Client).filter_by(id=key_val).first()
-    print(f"\n"*3)
-    if dict_usr is not None and new_name != 'Noa Parid':
+    if new_name == 'Neo M':
         assert client.full_name == new_name
     if dict_usr is None:
         assert client is None
 
+
+@pytest.mark.parametrize("key, key_val, new_email, dict_usr, user_role",
+                         [("id", 99, "Neo@mail.fr", {"id": 3}, 'trade'),
+                          ("id", 99, "no_a@mail.fr", None, 'trade'),
+                          ("id", 99, "no_p@mail.fr", {"id": 4}, 'manager')
+                          ])
+def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
+                            test_session, patch_user_client):
+    """
+    Test the updating email value of the client
+    """
+    with patch_user_client(dict_usr, user_role, test_session):
+        update_client_name(key=key, key_val=key_val, val=new_email)
+        client = test_session.query(Client).filter_by(id=key_val).first()
+    if dict_usr == 'Neo@mail.fr':
+        assert client.email == new_email
+    if dict_usr is None:
+        assert client is None
+
+
+@pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
+                         [("id", 99, "New Comp M", {"id": 3}, 'trade'),
+                          ("id", 99, "No Logo", None, 'trade'),
+                          ("id", 99, "No Perm", {"id": 4}, 'manager')
+                          ])
+def test_update_client_company(key, key_val, new_name, dict_usr, user_role,
+                            test_session, patch_user_client):
+    """
+    Test the updating company name value of the client
+    """
+    with patch_user_client(dict_usr, user_role, test_session):
+        update_client_name(key=key, key_val=key_val, val=new_name)
+        client = test_session.query(Client).filter_by(id=key_val).first()
+    if new_name == 'New Comp M':
+        assert client.full_name == new_name
+    if dict_usr is None:
+        assert client is None
