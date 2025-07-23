@@ -7,7 +7,6 @@ from typer.testing import CliRunner
 from main import app, update_user_name
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
-from tests.unit.test_client import patch_user_client
 import pytest
 
 

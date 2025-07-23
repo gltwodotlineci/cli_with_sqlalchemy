@@ -19,7 +19,7 @@ with engine.connect() as conn:
     print("  ")
 
 Session = sessionmaker(bind=engine)
-session = Session()
+session0 = Session()
 
 class_names = {1: User, 2: Client, 3: Contract, 4: Event}
 crud_dict_nb = {1: CrudUser, 2: CrudClient,
@@ -30,7 +30,7 @@ def login_usr(email: str, password) -> User | None:
 
     try:
         print(" ")
-        user = session.query(User).filter_by(email=email,
+        user = session0.query(User).filter_by(email=email,
                                              password=password).first()
         now = datetime.now(timezone.utc)
         payload = {"id": str(user.id),
@@ -87,7 +87,7 @@ def create_client(data: dict, session) -> Client | None:
         return None, f"Error {e} occured while creating the client"
 
 
-def create_contract(data: dict, client_email) -> Contract:
+def create_contract(data: dict, client_email, session) -> Contract:
     """
     Verify client existenc, no double contract number
     create and send contract.
@@ -108,7 +108,7 @@ def create_contract(data: dict, client_email) -> Contract:
         return None, f"Error {e} occured while creating the client"
 
 
-def create_event(data, contract_nb, support_email):
+def create_event(data, contract_nb, support_email, session):
     """
     Verify client existenc, no double contract number
     create and send event.
@@ -130,33 +130,32 @@ def create_event(data, contract_nb, support_email):
 
 
 def update_obj(key, key_val, field_name, val, selected_cls_nb, session):
-    seleced_crud = crud_dict_nb[selected_cls_nb]
     selcted_cls = class_names[selected_cls_nb]
     sel_obj = session.query(selcted_cls).filter_by(**{key: key_val}).first()
-    data = sel_obj.__dict__
-    data[field_name] = val
-    obj_updated = seleced_crud(session).update(key, key_val, data)
-    return obj_updated
+    setattr(sel_obj, field_name, val)
+    session.add(sel_obj)
+    session.commit()
+    return sel_obj
 
 
 def delete_obj(key, field, selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]
-    del_conf, msg = selcted_crud(session).delete(key, field)
+    del_conf, msg = selcted_crud(session0).delete(key, field)
     return del_conf, msg
 
 
 def show_element(key, key_val, selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]
-    return selcted_crud(session).get(key, key_val)
+    return selcted_crud(session0).get(key, key_val)
 
 
 def show_all_objects(selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]
-    return selcted_crud(session).all()
+    return selcted_crud(session0).all()
 
 
 def all_contracts(signed=None, payed=None):
-    contracts = CrudContract(session).all()
+    contracts = CrudContract(session0).all()
     if signed is None and payed is None:
         return contracts
     if signed is True:

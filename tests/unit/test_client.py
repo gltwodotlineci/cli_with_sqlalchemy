@@ -4,7 +4,7 @@ from models import Base, User, Client
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app
+from main import app, update_client_name
 import pytest
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
@@ -83,8 +83,29 @@ def test_create_client(full_name, email, company_name, exit, dict_usr,
 
     if created_cl and full_name != "Dublicate":
         assert created_cl.full_name == full_name
+    elif full_name == "Dublicate":
+        assert created_cl.full_name != full_name
+        assert created_cl.id == 99
     else:
-        if full_name != "Dublicate":
-            assert created_cl is None
-        else:
-            assert created_cl.id == 99
+        assert created_cl is None
+
+
+@pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
+                         [("id", 99, "Neo M", {"id": 3}, 'trade'),
+                          ("id", 99, "Noa Arth", None, 'trade'),
+                          ("id", 99, "Noa Parid", {"id": 4}, 'manager')
+                          ])
+def test_update_client_name(key, key_val, new_name, dict_usr, user_role,
+                            test_session, patch_user_client):
+    """
+    Test the updating name value of the client
+    """
+    with patch_user_client(dict_usr, user_role, test_session):
+        update_client_name(key=key, key_val=key_val, val=new_name)
+        client = test_session.query(Client).filter_by(id=key_val).first()
+    print(f"\n"*3)
+    if dict_usr is not None and new_name != 'Noa Parid':
+        assert client.full_name == new_name
+    if dict_usr is None:
+        assert client is None
+
