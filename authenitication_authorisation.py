@@ -113,11 +113,12 @@ def permission(role_list: list[str], user: User):
 
 
 def verify_client(email):
-    try:
-        client = session.query(Client).filter_by(email=email).first()
-        return client
-    except Exception:
-        return False
+    return session.query(Client).filter_by(email=email).first()
+    # try:
+    #     client = session.query(Client).filter_by(email=email).first()
+    #     return client
+    # except Exception:
+    #     return False
 
 
 def my_token():

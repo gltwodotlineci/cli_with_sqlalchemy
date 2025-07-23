@@ -8,7 +8,6 @@ from main import app
 import pytest
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
-from datetime import datetime
 runner = CliRunner()
 
 
@@ -31,41 +30,61 @@ def patch_user_client():
     @contextmanager
     def _patch(dict_usr, user_role, test_session):
         mock_usr = None
+        msg0 = "You are not authenticated."
         if dict_usr:
             # mock user
+            msg0 = None
             mock_usr = UserFactory.build(id=dict_usr.get("id"),
                                          email="admin@mail.fr")
             mock_usr.role = user_role
+            if user_role not in ['admin', 'trade']:
+                msg0 = "You have no credentials create a new client"
             # mock client
-            existing_client = ClientFactory.build(email="existing_cl@mail.fr")
+            existing_client = ClientFactory.build(email="existing_cl@mail.fr",
+                                                  id=99)
             test_session.add(existing_client)
             test_session.add(mock_usr)
             test_session.commit()
-            
-        # with patch('authenitication_authorisation.get_actual_user', return_value=(mock_usr, None)), \
-        with patch('main.session', test_session):
+
+        with patch('authenitication_authorisation.verify_authentication_permission',
+                   return_value=msg0), \
+             patch('main.session', test_session):
+
             yield
 
     return _patch
 
 
 @pytest.mark.parametrize("full_name, email, company_name, exit, dict_usr," \
-"user_role",[('Sandra B', 'new_cl@mail.fr', "No Logo", 0, {'id':3}, 'admin'),
-             ('Anto No', 'cl2@mail.fr', "No B", 0, None, 'manager')])
+"user_role, msg",[
+    ('Sandra B', 'new_cl@mail.fr', "No Logo", 0, {'id':3}, 'trade',
+              "The new client Sandra B"),
+             ('Anto No', 'cl2@mail.fr', "No B", 0, {"id":4}, 'manager',
+              "You have no credentials"),
+              ('Anto No', 'cl3@mail.fr', "J&S", 0, None, None,
+              "You are not authenticated."),
+              ('Dublicate', 'existing_cl@mail.fr', "Exist", 0, {"id":99}, 'admin',
+              "The client with the given email allredy exists")
+              ])
 def test_create_client(full_name, email, company_name, exit, dict_usr,
-                       user_role, test_session, patch_user_client):
+                       user_role, msg, test_session, patch_user_client):
     """
     Test the creatio of a client
     """
+    if full_name == "Dublicate":
+        email = "existing_cl@mail.fr"
     dt_input = f"{full_name}\n{email}\n{company_name}\n"
     with patch_user_client(dict_usr, user_role, test_session):
         res = runner.invoke(app, ['create-client'], input=dt_input)
         created_cl = test_session.query(Client).filter_by(email=email).first()
 
     assert res.exit_code == exit
-    if created_cl:
+    assert msg in res.output
+
+    if created_cl and full_name != "Dublicate":
         assert created_cl.full_name == full_name
     else:
-        assert created_cl is None
-    
-    print("RES EXIT CODE:::: ", res.output)
+        if full_name != "Dublicate":
+            assert created_cl is None
+        else:
+            assert created_cl.id == 99

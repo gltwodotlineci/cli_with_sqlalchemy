@@ -71,12 +71,13 @@ def create_user(data: dict, session) -> User:
         return None, f"Error {e} occured while creating the user"
 
 
-def create_client(data: dict, session) -> Client:
+def create_client(data: dict, session) -> Client | None:
     """
     Verifying uniqunes of client, creating and sending it
     """
     email = data.get('email')
-    existing_client = verify_client(email)
+    # existing_client = verify_client(email)
+    existing_client = session.query(Client).filter_by(email=email).first()
     if existing_client:
         return None, "The client with the given email allredy exists"
     try:
@@ -94,7 +95,7 @@ def create_contract(data: dict, client_email) -> Contract:
     contract_nb = data.get('number')
 
     existing_client = verify_client(client_email)
-    if existing_client is False:
+    if existing_client is None:
         return None, "The client mail does not exist"
     data['client_id'] = existing_client.id
     contract = session.query(Contract).filter_by(number=contract_nb).first()

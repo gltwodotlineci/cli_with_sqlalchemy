@@ -160,7 +160,7 @@ def update_client_name(key, key_val, val):
     and the new name
     """
     updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="name", val=val,
+                                    field_name="full_name", val=val,
                                     selected_cls_nb=2)
 
     if not updated:
