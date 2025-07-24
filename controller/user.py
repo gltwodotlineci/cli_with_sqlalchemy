@@ -20,16 +20,10 @@ class CrudUser:
             **{key: key_val}).first()
         return user
 
-    def update(self, key, key_val, data):
+    def update(self, key, key_val, field_name, data):
         user = self.get(key, key_val)
-        for key, val in data.items():
-            setattr(user, key, val)
-        # user.name = data["name"]
-        # flag_modified(user, "name")
-        # # user.company_name = data["role"]
-        # flag_modified(user, "role")
-
-        # self.session.refresh(user)
+        setattr(user, field_name, data)
+        self.session.add(user)
         self.session.commit()
 
     def all(self):

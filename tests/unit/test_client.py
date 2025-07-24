@@ -69,7 +69,7 @@ def patch_user_client():
 def test_create_client(full_name, email, company_name, exit, dict_usr,
                        user_role, msg, test_session, patch_user_client):
     """
-    Test the creatio of a client
+    Test the creation new client
     """
     if full_name == "Dublicate":
         email = "existing_cl@mail.fr"
@@ -122,7 +122,7 @@ def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
     with patch_user_client(dict_usr, user_role, test_session):
         update_client_name(key=key, key_val=key_val, val=new_email)
         client = test_session.query(Client).filter_by(id=key_val).first()
-    if dict_usr == 'Neo@mail.fr':
+    if new_email == 'Neo@mail.fr':
         assert client.email == new_email
     if dict_usr is None:
         assert client is None

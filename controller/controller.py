@@ -76,7 +76,6 @@ def create_client(data: dict, session) -> Client | None:
     Verifying uniqunes of client, creating and sending it
     """
     email = data.get('email')
-    # existing_client = verify_client(email)
     existing_client = session.query(Client).filter_by(email=email).first()
     if existing_client:
         return None, "The client with the given email allredy exists"
@@ -129,14 +128,11 @@ def create_event(data, contract_nb, support_email, session):
     return event, "The new event has been created"
 
 
-def update_obj(key, key_val, field_name, val, selected_cls_nb, session):
-    selcted_cls = class_names[selected_cls_nb]
-    sel_obj = session.query(selcted_cls).filter_by(**{key: key_val}).first()
-    setattr(sel_obj, field_name, val)
-    session.add(sel_obj)
-    session.commit()
-    return sel_obj
-
+def update_obj(key, key_val, val, field_name, selected_cls_nb, session):
+    crud_obj = crud_dict_nb[selected_cls_nb]
+    obj = crud_obj(session).update(key, key_val=key_val,
+                                   field_name=field_name, data=val)
+    return obj
 
 def delete_obj(key, field, selected_cls_nb):
     selcted_crud = crud_dict_nb[selected_cls_nb]

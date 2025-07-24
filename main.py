@@ -95,9 +95,9 @@ def update_user_name(key, key_val, val):
     and the new name
     """
     try:
-        controller.update_obj(key=key, key_val=key_val,
-                                        val=val, field_name="name",
-                                        selected_cls_nb=1, session=session)
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="name", selected_cls_nb=1,
+                              session=session)
         typer.echo("The user name has been updated")
     except Exception as e:
         typer.echo(f"Error {e} the user has not been updated")
@@ -110,12 +110,17 @@ def update_user_role(key, key_val, val):
     Update User role, by choosing objects identifier field
     and the new role
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="role", val=val,
-                                    selected_cls_nb=1)
-    if not updated:
-        typer.echo("Error, The User role has not been been updated")
-    typer.echo("The user role has been updated")
+    msg = "Please choose the role between trade, admin, manager or support"
+    if val not in ['trade', 'admin', 'manager', 'support']:
+        typer.echo(msg)
+        return
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="role", selected_cls_nb=1,
+                              session=session)
+        typer.echo("The user name has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the user has not been updated")
 
 
 @app.command()
@@ -159,13 +164,14 @@ def update_client_name(key, key_val, val):
     Update Client name, by choosing objects identifier field
     and the new name
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="full_name", val=val,
-                                    selected_cls_nb=2, session=session)
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="full_name", selected_cls_nb=2,
+                              session=session)
+        typer.echo("The user name has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the user has not been updated")
 
-    if not updated:
-        typer.echo("Error, The client name has not been been updated")
-    typer.echo("The client name has been updated")
 
 
 @app.command()
@@ -175,13 +181,13 @@ def update_client_email(key, key_val, val):
     Update Client email, by choosing objects identifier field
     and the new email
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="email", val=val,
-                                    selected_cls_nb=2)
-
-    if not updated:
-        typer.echo("Error, The client email has not been been updated")
-    typer.echo("The client email has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="email", selected_cls_nb=2,
+                              session=session)
+        typer.echo("The user email has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the user has not been updated")
 
 
 @app.command()
@@ -191,13 +197,13 @@ def update_client_company(key, key_val, val):
     Update Client company name, by choosing objects identifier field
     and the new company name
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="company_name", val=val,
-                                    selected_cls_nb=2)
-
-    if not updated:
-        typer.echo("Error, The company name has not been been updated")
-    typer.echo("The client's company name has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="company_name", selected_cls_nb=2,
+                              session=session)
+        typer.echo("The client's company name has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the client has not been updated")
 
 
 @app.command()

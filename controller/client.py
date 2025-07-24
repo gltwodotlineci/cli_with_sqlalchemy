@@ -9,9 +9,9 @@ class CrudClient:
     def __init__(self, session):
         self.session = session
 
-    def get(self, key, field):
+    def get(self, key, key_val):
         client = self.session.query(Client).filter_by(
-            **{key: field}).first()
+            **{key: key_val}).first()
         return client
 
     def create(self, data: dict) -> Client:
@@ -20,16 +20,10 @@ class CrudClient:
         self.session.commit()
         return client
 
-    def update(self, key, field, data):
-        client = self.get(key, field)
-        client.full_name = data["full_name"]
-        flag_modified(client, "full_name")
-        client.email = data['email']
-        # flag_modified(client, "email")
-        client.company_name = data["company_name"]
-        # flag_modified(client, "company_name")
-
-        # self.session.flush()
+    def update(self, key, key_val, field_name, data):
+        client = self.get(key, key_val)
+        setattr(client, field_name, data)
+        self.session.add(client)
         self.session.commit()
 
     def all(self):

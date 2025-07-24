@@ -29,18 +29,22 @@ def patch_user():
     @contextmanager
     def _patch(dict_usr, user_role, test_session):
         mock_usr = None
+        msg0 = "You are not authenticated."
         if dict_usr:
-            mock_usr = UserFactory.build(id=dict_usr.get("id"))
+            msg0 = None
+            if user_role not in ['admin', 'trade']:
+                msg0 = "You have no credentials create a new client"            
+            mock_usr = UserFactory.build(id=dict_usr.get("id"),
+                                         email="ad@oc.fr")
             mock_usr.role = user_role
             test_session.add(mock_usr)
             test_session.commit()
 
-        with patch('authenitication_authorisation.authenticate', return_value=dict_usr), \
-             patch('authenitication_authorisation.session.query') as query:
-
-            query.return_value.get.return_value = mock_usr
+        with patch('main.session', test_session), \
+            patch('authenitication_authorisation.verify_authentication_permission',
+                  return_value=msg0):
             yield
-
+            # query.return_value.get.return_value = mock_usr
     return _patch
 
 
@@ -50,10 +54,10 @@ def patch_user():
                            {'id': 1}, 'admin', '123', 'trade'),
                           ('Anna', 'an@mail.fr', 'You are not authenticated.', 0, None,
                            None, '123', 'support'),
-                          ('Marko', 'mar@mail.fr', 'You have no credentials', 0, {'id': 1},
+                          ('Marko', 'mar@mail.fr', 'You have no credentials', 0, {'id': 2},
                            'manager', '123', 'trade'),
-                          ('Njazi', 'gl9@mail.fr', 'You have no credentials', 0,
-                           {'id': 1}, 'admin', '123', 'trade')
+                          ('Décard Jédà', '"ad@oc.fr"', 'Invalid email:', 1,
+                           {'id': 3}, 'admin', '123', 'trade')
                         ])
 def test_create_user(name, email, msg, exit, dict_usr, user_role,
              password, role, test_session, patch_user):
@@ -68,32 +72,27 @@ def test_create_user(name, email, msg, exit, dict_usr, user_role,
 
     assert res.exit_code == exit
     assert msg in res.output
-    if created_usr:
+    if name == "Aqif":
         assert created_usr.name == name
+        assert created_usr.email == email
     else:
         assert created_usr is None
 
 
 @pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
-                         [("id", 2, "Nuovo", {"id":1}, 'admin'),
-                          ("id", 2, "Nuovo2", False, 'manager')])
+                         [("id", 1, "Nuovo", {"id":1}, 'trade'),
+                          ("id", 33, "Nonov", None, 'manager'),
+                          ("id", 33, "Nonov", {"id":2}, 'admin')])
 def test_update_user_name(key, key_val, new_name, dict_usr,
                           user_role, test_session, patch_user):
     """
     Test the updating of a user
     """
     with patch_user(dict_usr, user_role, test_session):
-        old_user = UserFactory.build(id=key_val, name="OldName")
-        test_session.add(old_user)
-        test_session.commit()
-        res = update_user_name(key=key, key_val=key_val, session=test_session)
+        update_user_name(key=key, key_val=key_val, val=new_name)
+        user = test_session.query(User).filter_by(id=key_val).first()
 
-        updated_usr = test_session.query(User).get(key_val)
-
-    if dict_usr is False:
-        assert res is False
-        return
-    if user_role is None:
-        assert res is False
+    if new_name == "Nuovo":
+        assert user.name == new_name
     else:
-        assert updated_usr.name == new_name
+        assert user is None
