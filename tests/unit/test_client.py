@@ -1,5 +1,5 @@
 from tests.test_models_db import UserFactory, ClientFactory
-from models import Base, User, Client
+from models import Base, Client
 
 from unittest.mock import patch
 from contextlib import contextmanager
@@ -8,6 +8,7 @@ from main import app, update_client_name
 import pytest
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
+
 runner = CliRunner()
 
 
