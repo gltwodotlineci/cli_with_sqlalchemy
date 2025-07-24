@@ -234,7 +234,8 @@ def create_contract(client_email: Annotated[str, typer.Option(
 
     data = {"number": number, "amount": amount, "rest_amount": rest}
 
-    contract, message = controller.create_contract(data, client_email)
+    contract, message = controller.create_contract(data, client_email,
+                                                   session=session)
     if contract is None:
         print(message)
     else:

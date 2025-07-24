@@ -25,8 +25,6 @@ class UserFactory(SQLAlchemyModelFactory):
     email = factory.Faker('email')
     password = factory.Faker('password')
     role = factory.Iterator(['admin', 'trade', 'manager', 'support'])
-    # clients = factory.Faker('clients')
-    # events = factory.Faker('events')
 
     class Meta:
         model = User
@@ -41,8 +39,21 @@ class ClientFactory(SQLAlchemyModelFactory):
     company_name = factory.Faker('company')
     cration_date = factory.Faker('date_time_this_decade')
     last_update = factory.Faker('date_time_this_decade')
-    # contracts = factory.Faker('client_contracts')
 
     class Meta:
         model = Client
+        sqlalchemy_session = test_session
+
+
+class ContractFactory(SQLAlchemyModelFactory):
+    id = factory.Sequence(lambda n: '%s' % n)
+    client = factory.SubFactory(ClientFactory)
+    number = factory.Faker('lexify', text='????')
+    date = factory.Faker('date_time_this_decade')
+    amount = factory.Faker('pyint', min_value=1, max_value=1000000)
+    rest_amount = factory.Faker('pyint', min_value=1, max_value=1000000)
+    sigend = factory.LazyFunction(lambda: False)
+
+    class Meta:
+        model = Contract
         sqlalchemy_session = test_session

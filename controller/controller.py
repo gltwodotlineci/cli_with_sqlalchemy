@@ -93,7 +93,8 @@ def create_contract(data: dict, client_email, session) -> Contract:
     """
     contract_nb = data.get('number')
 
-    existing_client = verify_client(client_email)
+    existing_client = session.query(Client).filter_by(
+        email=client_email).first()
     if existing_client is None:
         return None, "The client mail does not exist"
     data['client_id'] = existing_client.id
