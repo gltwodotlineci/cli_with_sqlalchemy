@@ -33,7 +33,7 @@ def patch_user():
         if dict_usr:
             msg0 = None
             if user_role not in ['admin', 'trade']:
-                msg0 = "You have no credentials create a new client"            
+                msg0 = "You have no credentials create a new client"
             mock_usr = UserFactory.build(id=dict_usr.get("id"),
                                          email="ad@oc.fr")
             mock_usr.role = user_role
@@ -41,26 +41,25 @@ def patch_user():
             test_session.commit()
 
         with patch('main.session', test_session), \
-            patch('authenitication_authorisation.verify_authentication_permission',
-                  return_value=msg0):
+            patch('authenitication_authorisation.'
+                  'verify_authentication_permission', return_value=msg0):
             yield
             # query.return_value.get.return_value = mock_usr
     return _patch
 
 
-@pytest.mark.parametrize("name, email, msg, exit, dict_usr, user_role," \
-" password, role",
+@pytest.mark.parametrize("name, email, msg, exit, dict_usr, user_role,"
+                         " password, role",
                          [('Aqif', 'gl9@mail.fr', '', 0,
                            {'id': 1}, 'admin', '123', 'trade'),
-                          ('Anna', 'an@mail.fr', 'You are not authenticated.', 0, None,
-                           None, '123', 'support'),
-                          ('Marko', 'mar@mail.fr', 'You have no credentials', 0, {'id': 2},
-                           'manager', '123', 'trade'),
+                          ('Anna', 'an@mail.fr', 'You are not authenticated.',
+                           0, None, None, '123', 'support'),
+                          ('Marko', 'mar@mail.fr', 'You have no credentials',
+                           0, {'id': 2}, 'manager', '123', 'trade'),
                           ('Décard Jédà', '"ad@oc.fr"', 'Invalid email:', 1,
-                           {'id': 3}, 'admin', '123', 'trade')
-                        ])
+                           {'id': 3}, 'admin', '123', 'trade')])
 def test_create_user(name, email, msg, exit, dict_usr, user_role,
-             password, role, test_session, patch_user):
+                     password, role, test_session, patch_user):
     """
     Test the creation of a user
     """
@@ -80,9 +79,9 @@ def test_create_user(name, email, msg, exit, dict_usr, user_role,
 
 
 @pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
-                         [("id", 1, "Nuovo", {"id":1}, 'trade'),
+                         [("id", 1, "Nuovo", {"id": 1}, 'trade'),
                           ("id", 33, "Nonov", None, 'manager'),
-                          ("id", 33, "Nonov", {"id":2}, 'admin')])
+                          ("id", 33, "Nonov", {"id": 2}, 'admin')])
 def test_update_user_name(key, key_val, new_name, dict_usr,
                           user_role, test_session, patch_user):
     """

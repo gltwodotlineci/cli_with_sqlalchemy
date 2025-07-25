@@ -47,4 +47,4 @@ def patch_event():
              patch('main.session', test_session):
             yield
 
-    return _patch            
+    return _patch
