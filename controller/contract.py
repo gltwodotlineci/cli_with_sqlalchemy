@@ -20,14 +20,10 @@ class CrudContract:
             **{key: key_val}).first()
         return contract
 
-    def update(self, key, field, data):
-        contract = self.get(key, field)
-        contract.number = data["number"]
-        flag_modified(contract, "number")
-        contract.rest_amount = data["rest_amount"]
-        flag_modified(contract, "rest_amount")
-        contract.sigend = data["sigend"]
-        flag_modified(contract, "sigend")
+    def update(self, key, key_val, field_name, data):
+        contract = self.get(key, key_val)
+        setattr(contract, field_name, data)
+
 
         self.session.flush()
         self.session.commit()

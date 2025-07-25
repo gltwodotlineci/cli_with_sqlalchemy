@@ -4,7 +4,7 @@ from models import Base, User, Contract
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app
+from main import app, update_contract_nb
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 import pytest
@@ -43,11 +43,9 @@ def patch_contract():
             if user_role not in ['admin', 'manager']:
                 msg0 = "You have no credentials create a new client"       
             mock_cl = ClientFactory.build(email=client_email)
-            mock_contract = ContractFactory.build(number="12AB")
-
-            test_session.add(mock_contract)
-            test_session.add(mock_usr)
-            test_session.add(mock_cl)
+            mock_contract = ContractFactory.build(number="12AB", id=19)
+            old_c = ContractFactory.build(number="12EX")
+            test_session.add_all([mock_usr, mock_contract, old_c, mock_cl])
             test_session.commit()
         with patch('authenitication_authorisation.verify_authentication_permission',
                    return_value=msg0), \
@@ -69,7 +67,7 @@ def test_create_contract(client_email, number, amount, rest_amount, dict_usr,
 
     dt_input = f"{client_email}\n{number}\n{amount}\n{rest_amount}\n"
     with patch_contract(dict_usr, user_role, client_email, test_session):
-        res = runner.invoke(app, ['create-contract'], input=dt_input)
+        runner.invoke(app, ['create-contract'], input=dt_input)
         contract = test_session.query(Contract).filter_by(
             number=number).first()
 
@@ -78,5 +76,39 @@ def test_create_contract(client_email, number, amount, rest_amount, dict_usr,
         assert contract.number == number
     elif client_email == "dublicate@mail.fr":
         assert contract.client.email != client_email
+    else:
+        assert contract is None
+
+
+@pytest.mark.parametrize("client_email, key, key_val, new_nb, dict_usr, user_role",
+                         [("doom@mail.fr", "id", 19, "12SE",
+                           {"id": 33}, 'manager'),
+                           ("doom@mail.fr", "id", 19, "21SE",
+                           None, None),
+                           ("doom@mail.fr", "id", 19, "1PER",
+                           {"id": 23}, 'support'),
+                        #    ('dublicate@mail.fr', "id", 19, '12EX',
+                        #     {"id":6}, 'admin'),
+                          ])
+def test_update_contract_nb(client_email, key, key_val, new_nb, dict_usr, user_role,
+                            test_session, patch_contract):
+    """
+    Test the updating contract number
+    """
+    with patch_contract(dict_usr, user_role, client_email, test_session):
+        update_contract_nb(key=key, key_val=key_val, val=new_nb)
+        contract = test_session.query(Contract).filter_by(id=key_val).first()
+
+        contracts = test_session.query(Contract).all()
+
+    print("\n"*4)
+    print("All contracts: ", contracts)
+    for c in contracts:
+        print("Contr nb: ", c.number)
+    print("ààààààààààà")
+    if new_nb == '12SE':
+        assert contract.number == new_nb
+    elif new_nb == "1PER" or new_nb == "12EX":
+        assert contract.number != new_nb
     else:
         assert contract is None

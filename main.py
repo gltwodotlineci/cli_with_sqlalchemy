@@ -251,13 +251,13 @@ def update_contract_nb(key, key_val, val):
     Update Contract number, by choosing objects identifier field
     and the new number
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="number", val=val,
-                                    selected_cls_nb=3)
-
-    if not updated:
-        typer.echo("Error, The contract number has not been been updated")
-    typer.echo("The contract number has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="number", selected_cls_nb=3,
+                              session=session)
+        typer.echo("The contract number has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the contract has not been updated")
 
 
 @app.command()
