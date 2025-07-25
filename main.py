@@ -267,13 +267,13 @@ def update_contract_rest(key, key_val, val):
     Update Contract amount rest to pay, by choosing objects identifier field
     and the new number
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="rest_amount", val=val,
-                                    selected_cls_nb=3)
-
-    if not updated:
-        typer.echo("Error, The rest amount has not been been updated")
-    typer.echo("The rest amount has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="rest_amount", selected_cls_nb=3,
+                              session=session)
+        typer.echo("The contract number has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the contract has not been updated")
 
 
 @app.command()
@@ -287,13 +287,13 @@ def update_contract_signed(key, key_val, val):
         val = True
     elif val == "False":
         val = False
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="sigend", val=val,
-                                    selected_cls_nb=3)
-
-    if not updated:
-        typer.echo("Error, The signed contract has not been been updated")
-    typer.echo("The signed contract has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="sigend", selected_cls_nb=3,
+                              session=session)
+        typer.echo("The contract number has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the contract has not been updated")
 
 
 @app.command()

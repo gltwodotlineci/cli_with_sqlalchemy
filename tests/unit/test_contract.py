@@ -1,5 +1,5 @@
 from tests.test_models_db import UserFactory, ContractFactory, ClientFactory
-from models import Base, User, Contract
+from models import Base, Contract
 
 from unittest.mock import patch
 from contextlib import contextmanager
@@ -99,16 +99,64 @@ def test_update_contract_nb(client_email, key, key_val, new_nb, dict_usr, user_r
         update_contract_nb(key=key, key_val=key_val, val=new_nb)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
-        contracts = test_session.query(Contract).all()
-
-    print("\n"*4)
-    print("All contracts: ", contracts)
-    for c in contracts:
-        print("Contr nb: ", c.number)
-    print("ààààààààààà")
     if new_nb == '12SE':
         assert contract.number == new_nb
     elif new_nb == "1PER" or new_nb == "12EX":
         assert contract.number != new_nb
+    else:
+        assert contract is None
+
+
+@pytest.mark.parametrize("client_email, key, key_val, rest_amount, dict_usr, user_role",
+                         [("doom@mail.fr", "id", 19, 123123,
+                           {"id": 33}, 'admin'),
+                           ("doom2@mail.fr", "id", 19, 566,
+                           None, None),
+                           ("doom3@mail.fr", "id", 19, 400,
+                           {"id": 23}, 'support'),
+                          ])
+def test_update_contract_rest(client_email, key, key_val, rest_amount, dict_usr, user_role,
+                            test_session, patch_contract):
+    """
+    Test the updating contract number
+    """
+    with patch_contract(dict_usr, user_role, client_email, test_session):
+        update_contract_nb(key=key, key_val=key_val, val=rest_amount)
+        contract = test_session.query(Contract).filter_by(id=key_val).first()
+        contracts = test_session.query(Contract).all()
+
+    print(f"\n"*2)
+    for c in contracts:
+        print("REST AMOUNT,,,,, ", c.rest_amount)
+
+    if client_email == "doom@mail.fr":
+        assert contract.rest_amount == rest_amount
+    elif client_email == "doom3@mail.fr":
+        assert contract.rest_amount != rest_amount
+    else:
+        assert contract is None
+
+
+@pytest.mark.parametrize("client_email, key, key_val, sigend, dict_usr, user_role",
+                         [("doom1@mail.fr", "id", 19, "True",
+                           {"id": 33}, 'manager'),
+                           ("doom2@mail.fr", "id", 19, "True",
+                           None, None),
+                           ("doom3@mail.fr", "id", 19, "True",
+                           {"id": 23}, 'support'),
+                          ])
+def test_update_contract_signed(client_email, key, key_val, sigend, dict_usr, user_role,
+                            test_session, patch_contract):
+    """
+    Test the updating contract number
+    """
+    with patch_contract(dict_usr, user_role, client_email, test_session):
+        update_contract_nb(key=key, key_val=key_val, val=sigend)
+        contract = test_session.query(Contract).filter_by(id=key_val).first()
+
+    if client_email == "doom1@mail.fr":
+        assert contract.sigend is True
+    elif client_email == "doom3@mail.fr":
+        assert contract.sigend is not True
     else:
         assert contract is None
