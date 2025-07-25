@@ -47,8 +47,8 @@ def patch_user_client():
             test_session.add(mock_usr)
             test_session.commit()
 
-        with patch('authenitication_authorisation.verify_authentication_permission',
-                   return_value=msg0), \
+        with patch('authenitication_authorisation.'
+                   'verify_authentication_permission', return_value=msg0), \
              patch('main.session', test_session):
 
             yield
@@ -56,17 +56,17 @@ def patch_user_client():
     return _patch
 
 
-@pytest.mark.parametrize("full_name, email, company_name, exit, dict_usr," \
-"user_role, msg",[
-    ('Sandra B', 'new_cl@mail.fr', "No Logo", 0, {'id':3}, 'trade',
-              "The new client Sandra B"),
-             ('Anto No', 'cl2@mail.fr', "No B", 0, {"id":4}, 'manager',
-              "You have no credentials"),
-              ('Anto No', 'cl3@mail.fr', "J&S", 0, None, None,
-              "You are not authenticated."),
-              ('Dublicate', 'existing_cl@mail.fr', "Exist", 0, {"id":99}, 'admin',
-              "The client with the given email allredy exists")
-              ])
+@pytest.mark.parametrize("full_name, email, company_name, exit, dict_usr,"
+                         "user_role, msg",
+                         [('Sandra B', 'new_cl@mail.fr', "No Logo", 0,
+                           {'id': 3}, 'trade', "The new client Sandra B"),
+                          ('Anto No', 'cl2@mail.fr', "No B", 0, {"id": 4},
+                           'manager', 'You have no credentials'),
+                          ('Anto No', 'cl3@mail.fr', "J&S", 0, None, None,
+                           'You are not authenticated.'),
+                          ('Dublicate', 'existing_cl@mail.fr', "Exist", 0,
+                           {"id": 99}, 'admin',
+                           'The client with the given email allredy exists')])
 def test_create_client(full_name, email, company_name, exit, dict_usr,
                        user_role, msg, test_session, patch_user_client):
     """
@@ -116,7 +116,7 @@ def test_update_client_name(key, key_val, new_name, dict_usr, user_role,
                           ("id", 99, "no_p@mail.fr", {"id": 4}, 'manager')
                           ])
 def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
-                            test_session, patch_user_client):
+                             test_session, patch_user_client):
     """
     Test the updating email value of the client
     """
@@ -135,7 +135,7 @@ def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
                           ("id", 99, "No Perm", {"id": 4}, 'manager')
                           ])
 def test_update_client_company(key, key_val, new_name, dict_usr, user_role,
-                            test_session, patch_user_client):
+                               test_session, patch_user_client):
     """
     Test the updating company name value of the client
     """
