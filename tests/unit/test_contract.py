@@ -26,7 +26,7 @@ def test_session():
 @pytest.fixture
 def patch_contract():
     """
-    Patching client, user and contract
+    Patching contract, user and contract
     and user authentication with permission
     """
     @contextmanager

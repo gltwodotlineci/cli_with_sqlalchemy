@@ -57,3 +57,19 @@ class ContractFactory(SQLAlchemyModelFactory):
     class Meta:
         model = Contract
         sqlalchemy_session = test_session
+
+
+class EventFactory(SQLAlchemyModelFactory):
+    id = factory.Sequence(lambda n: "%s" % n)
+    client = factory.SubFactory(ClientFactory)
+    contract = factory.SubFactory(ContractFactory)
+    user = factory.SubFactory(UserFactory)
+    starting_date = factory.Faker('date_time_this_decade')
+    ending_date = factory.Faker('date_time_this_decade')
+    location = factory.Faker('world')
+    atendees = factory.Faker('pyint')
+    note = factory.Faker('world')
+
+    class Meta:
+        model = Event
+        sqlalchemy_session = test_session
