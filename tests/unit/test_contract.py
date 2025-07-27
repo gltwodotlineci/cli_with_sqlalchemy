@@ -41,7 +41,7 @@ def patch_contract():
                                          email="admin@mail.fr")
             mock_usr.role = user_role
             if user_role not in ['admin', 'manager']:
-                msg0 = "You have no credentials create a new client"
+                msg0 = "You have no credentials"
             mock_cl = ClientFactory.build(email=client_email)
             mock_contract = ContractFactory.build(number="12AB", id=19)
             old_c = ContractFactory.build(number="12EX")

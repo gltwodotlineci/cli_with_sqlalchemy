@@ -66,9 +66,9 @@ class EventFactory(SQLAlchemyModelFactory):
     user = factory.SubFactory(UserFactory)
     starting_date = factory.Faker('date_time_this_decade')
     ending_date = factory.Faker('date_time_this_decade')
-    location = factory.Faker('world')
+    location = factory.Faker('word')
     atendees = factory.Faker('pyint')
-    note = factory.Faker('world')
+    note = factory.Faker('word')
 
     class Meta:
         model = Event

@@ -383,13 +383,13 @@ def update_event_location(key, key_val, val):
     Update event location, by choosing objects identifier field
     and the new location
     """
-    updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="location", val=val,
-                                    selected_cls_nb=4)
-
-    if not updated:
-        typer.echo("Error, The event location has not been been updated")
-    typer.echo("The event location has been updated")
+    try:
+        controller.update_obj(key=key, key_val=key_val, val=val,
+                              field_name="location", selected_cls_nb=4,
+                              session=session)
+        typer.echo("The event location has been updated")
+    except Exception as e:
+        typer.echo(f"Error {e} the event has not been updated")
 
 
 @app.command()
