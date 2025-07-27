@@ -38,7 +38,6 @@ Session = sessionmaker(bind=engine)
 session = Session()
 
 
-
 @app.command()
 def login(email: Annotated[str, typer.Option(
     prompt=True, callback=validator.check_email_log)],
@@ -171,7 +170,6 @@ def update_client_name(key, key_val, val):
         typer.echo("The user name has been updated")
     except Exception as e:
         typer.echo(f"Error {e} the user has not been updated")
-
 
 
 @app.command()
@@ -329,14 +327,18 @@ def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
     data = {"starting_date": starting_date, "ending_date": ending_date,
             "location": location, "atendees": atendees, "note": note}
 
-    event, message = controller.create_event(data, contract_nb, support_email)
+    event, message = controller.create_event(data, contract_nb,
+                                             support_email, session)
 
     if event is None:
+        print("MESSAGE:::: ", message)
         print(message)
+        return
     else:
         msg1 = f"The event of {event.starting_date} to {event.starting_date} "
         msg2 = f"for mr {event.client.full_name} has been created"
         print(f" {msg1} {msg2}")
+        return
 
 
 @app.command()
