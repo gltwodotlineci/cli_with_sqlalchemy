@@ -124,9 +124,14 @@ def update_user_role(key, key_val, val):
 
 
 @app.command()
-# @call_auth_permission("delete an existing user.", ["admin"])
+@call_auth_permission("delete an existing user.", ["admin"])
 def erease_user(key, key_val):
-    del_usr_conf, msg = controller.delete_obj(key, key_val, 1)
+    """
+    delete given User:
+    """
+    del_usr_conf, msg = controller.delete_obj(key=key, key_val=key_val,
+                                              selected_cls_nb=1,
+                                              session=session)
     typer.echo(msg)
     return del_usr_conf
 

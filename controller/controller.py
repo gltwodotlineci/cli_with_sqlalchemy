@@ -136,9 +136,9 @@ def update_obj(key, key_val, val, field_name, selected_cls_nb, session):
     return obj
 
 
-def delete_obj(key, field, selected_cls_nb):
+def delete_obj(key, key_val, selected_cls_nb, session):
     selcted_crud = crud_dict_nb[selected_cls_nb]
-    del_conf, msg = selcted_crud(session0).delete(key, field)
+    del_conf, msg = selcted_crud(session).delete(key, key_val)
     return del_conf, msg
 
 

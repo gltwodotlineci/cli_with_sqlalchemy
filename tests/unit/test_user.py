@@ -4,7 +4,7 @@ from models import Base, User
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app, update_user_name, update_user_role
+from main import app, update_user_name, update_user_role, erease_user
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 import pytest
@@ -119,3 +119,22 @@ def test_update_user_role(key, key_val, new_role, dict_usr, user_role,
         assert user.role == new_role
     else:
         assert user is None
+
+
+@pytest.mark.parametrize("key, key_val, dict_usr, user_role",
+                         [("id", 33, {"id": 1}, "admin"),
+                          ("id", 33, None, None),
+                          ("id", 33, {"id": 1}, "support")
+                          ])
+def test_delete_user(key, key_val, dict_usr, user_role,
+                     test_session, patch_user):
+    """
+    Test delete given user
+    """
+    with patch_user(dict_usr, user_role, test_session):
+        erease_user(key=key, key_val=key_val)
+        user = test_session.query(User).filter_by(id=33).first()
+        if user_role == 'support':
+            assert user.id == key_val
+        else:
+            user is None
