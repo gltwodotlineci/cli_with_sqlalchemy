@@ -4,7 +4,8 @@ from models import Base, Contract
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app, update_contract_nb
+from main import app, update_contract_nb, update_contract_rest, \
+update_contract_signed
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 import pytest
@@ -46,12 +47,10 @@ def patch_contract():
             mock_contract = ContractFactory.build(number="12AB", id=19)
             old_c = ContractFactory.build(number="12EX")
             test_session.add_all([mock_usr, mock_contract, old_c, mock_cl])
-            test_session.commit()
         with patch('authenitication_authorisation.'
                    'verify_authentication_permission', return_value=msg0), \
              patch('main.session', test_session):
             yield
-
     return _patch
 
 
@@ -124,7 +123,7 @@ def test_update_contract_rest(client_email, key, key_val, rest_amount,
     Test the updating contract number
     """
     with patch_contract(dict_usr, user_role, client_email, test_session):
-        update_contract_nb(key=key, key_val=key_val, val=rest_amount)
+        update_contract_rest(key=key, key_val=key_val, val=rest_amount)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
     if client_email == "doom@mail.fr":
@@ -149,7 +148,7 @@ def test_update_contract_signed(client_email, key, key_val, sigend, dict_usr,
     Test the updating contract number
     """
     with patch_contract(dict_usr, user_role, client_email, test_session):
-        update_contract_nb(key=key, key_val=key_val, val=sigend)
+        update_contract_signed(key=key, key_val=key_val, val=sigend)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
     if client_email == "doom1@mail.fr":

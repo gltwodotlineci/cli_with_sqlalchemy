@@ -22,9 +22,6 @@ class CrudContract:
 
     def update(self, key, key_val, field_name, data):
         contract = self.get(key, key_val)
-        print("_______________")
-        print("VAL: ", data)
-        print("_______________")
         setattr(contract, field_name, data)
         self.add(contract)
         self.session.commit()

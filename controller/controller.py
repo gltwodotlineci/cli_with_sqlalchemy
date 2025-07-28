@@ -31,7 +31,7 @@ def login_usr(email: str, password) -> User | None:
     try:
         print(" ")
         user = session0.query(User).filter_by(email=email,
-                                             password=password).first()
+                                              password=password).first()
         now = datetime.now(timezone.utc)
         payload = {"id": str(user.id),
                    "iat": now,

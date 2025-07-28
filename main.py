@@ -113,6 +113,7 @@ def update_user_role(key, key_val, val):
     if val not in ['trade', 'admin', 'manager', 'support']:
         typer.echo(msg)
         return
+
     try:
         controller.update_obj(key=key, key_val=key_val, val=val,
                               field_name="role", selected_cls_nb=1,

@@ -27,24 +27,6 @@ class CrudEvent:
     def update(self, key, key_val, field_name, data):
         event = self.get(key, key_val)
         setattr(event, field_name, data)
-
-        # start = data["starting_date"]
-        # end = data["ending_date"]
-        # if isinstance(start, str):
-        #     start = datetime.strptime(start, "%Y-%m-%d %H:%M:%S")
-        #     event.starting_date = start
-        #     flag_modified(event, "ending_date")
-
-        # if isinstance(end, str):
-        #     end = datetime.strptime(end, "%Y-%m-%d %H:%M:%S")
-        #     event.ending_date = end
-        #     flag_modified(event, "ending_date")
-
-        # event.location = data["location"]
-        # flag_modified(event, "location")
-        # event.atendees = data["atendees"]
-        # flag_modified(event, "atendees")
-
         self.session.add(event)
         self.session.commit()
 

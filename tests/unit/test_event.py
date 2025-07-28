@@ -101,13 +101,14 @@ def test_create_event(contract_nb, starting_date, ending_date, support_email,
     assert msg in res.output
 
 
-@pytest.mark.parametrize('contract_nb, support_email, key, key_val, dict_usr, new_location, user_role',
+@pytest.mark.parametrize('contract_nb, support_email, key, key_val, dict_usr,'
+                         'new_location, user_role',
                          [('123A', 'support@email.fr', 'id', 66, {'id': 23},
                            'Pale U', 'trade'),
                           ('NOAUTH', 'support@email.fr', 'id', 66, None, "BCD",
                            None),
-                          ('NOPER', 'support@email.fr', 'id', 66, {'id': 24}, "BCD",
-                           'manager')])
+                          ('NOPER', 'support@email.fr', 'id', 66, {'id': 24},
+                           "BCD", 'manager')])
 def test_update_location(contract_nb, support_email, key, key_val,
                          dict_usr, new_location, user_role, test_session,
                          patch_event):
@@ -118,7 +119,8 @@ def test_update_location(contract_nb, support_email, key, key_val,
                      support_email, test_session):
         update_event_location(key=key, key_val=key_val, val=new_location)
         event = test_session.query(Event).filter_by(id=key_val).first()
-
+        print("\n"*3)
+        print("EVENT ---- ", event)
         if contract_nb == "123A":
             event.location == new_location
         elif contract_nb == "NOPER":

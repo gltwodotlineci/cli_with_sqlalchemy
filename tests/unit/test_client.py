@@ -4,7 +4,7 @@ from models import Base, Client
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app, update_client_name
+from main import app, update_client_name, update_client_email
 import pytest
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
@@ -92,9 +92,9 @@ def test_create_client(full_name, email, company_name, exit, dict_usr,
 
 
 @pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
-                         [("id", 99, "Neo M", {"id": 3}, 'trade'),
+                         [("id", 99, "Neo M", {"id": 23}, 'trade'),
                           ("id", 99, "Noa Arth", None, 'trade'),
-                          ("id", 99, "Noa Parid", {"id": 4}, 'manager')
+                          ("id", 99, "Noa Parid", {"id": 24}, 'manager')
                           ])
 def test_update_client_name(key, key_val, new_name, dict_usr, user_role,
                             test_session, patch_user_client):
@@ -121,11 +121,14 @@ def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
     Test the updating email value of the client
     """
     with patch_user_client(dict_usr, user_role, test_session):
-        update_client_name(key=key, key_val=key_val, val=new_email)
+        update_client_email(key=key, key_val=key_val, val=new_email)
         client = test_session.query(Client).filter_by(id=key_val).first()
+
     if new_email == 'Neo@mail.fr':
         assert client.email == new_email
-    if dict_usr is None:
+    elif new_email == "no_p@mail.fr":
+        assert client.email != new_email
+    else:
         assert client is None
 
 

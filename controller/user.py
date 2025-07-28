@@ -23,7 +23,7 @@ class CrudUser:
     def update(self, key, key_val, field_name, data):
         user = self.get(key, key_val)
         setattr(user, field_name, data)
-        self.session.add(user)
+        flag_modified(user, field_name)
         self.session.commit()
 
     def all(self):
