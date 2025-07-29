@@ -5,7 +5,7 @@ from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
 from main import app, update_contract_nb, update_contract_rest, \
-update_contract_signed
+update_contract_signed, erease_contract
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 import pytest
@@ -157,3 +157,26 @@ def test_update_contract_signed(client_email, key, key_val, sigend, dict_usr,
         assert contract.sigend is not True
     else:
         assert contract is None
+
+
+@pytest.mark.parametrize("key, key_val, dict_usr, user_role, client_email, conf_del",
+                         [("number", "12AB", {"id": 3}, "admin", "cl@mail.fr",
+                           True),
+                          ("number", "12AB", None, None, "cl@mail.fr", False),
+                          ("number", "12AB", {"id": 4}, "support", "cl@mail.fr",
+                           False)])
+def test_delete_contract(key, key_val, dict_usr, user_role, client_email,
+                         conf_del, test_session, patch_contract):
+    """
+    Test delete given client
+    """
+    with patch_contract(dict_usr, user_role, client_email, test_session):
+        res = erease_contract(key=key, key_val=key_val)
+        contract = test_session.query(Contract).filter_by(email=key_val).first()
+
+
+        assert res is conf_del
+        if user_role == 'support':
+            assert contract.email == key_val
+        else:
+            contract is None

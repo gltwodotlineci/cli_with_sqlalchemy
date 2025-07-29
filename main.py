@@ -125,7 +125,7 @@ def update_user_role(key, key_val, val):
 
 @app.command()
 @call_auth_permission("delete an existing user.", ["admin"])
-def erease_user(key, key_val):
+def erase_user(key, key_val):
     """
     delete given User:
     """
@@ -211,10 +211,13 @@ def update_client_company(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("delete an existing user.", ["admin", "trade"])
 def erease_client(key, key_val):
-    del_client_conf, msg = controller.delete_obj(key, key_val, 2)
+    del_cl_conf, msg = controller.delete_obj(key=key, key_val=key_val,
+                                              selected_cls_nb=2,
+                                              session=session)
     typer.echo(msg)
-    return del_client_conf
+    return del_cl_conf
 
 
 """
@@ -301,10 +304,14 @@ def update_contract_signed(key, key_val, val):
 
 
 @app.command()
+@call_auth_permission("delete an existing user.",
+                      ["admin", "trade", "manager"])
 def erease_contract(key, key_val):
-    del_client_conf, msg = controller.delete_obj(key, key_val, 3)
+    del_c_conf, msg = controller.delete_obj(key=key, key_val=key_val,
+                                              selected_cls_nb=3,
+                                              session=session)
     typer.echo(msg)
-    return del_client_conf
+    return del_c_conf
 
 
 """

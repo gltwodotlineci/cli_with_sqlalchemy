@@ -33,7 +33,6 @@ class CrudContract:
         contract = self.get(key, key_val)
         if contract:
             self.session.delete(contract)
-            self.session.flush()
             self.session.commit()
             return True, "The contract has been deleted"
 
