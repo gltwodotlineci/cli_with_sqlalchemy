@@ -144,6 +144,25 @@ def update_email(key, key_val, new_email, session):
     return True
 
 
+def update_contract(key, key_val, field_name, new_val, session):
+    if field_name == "number":
+        obj_check_nb = session.query(Contract).filter_by(
+            number=new_val).first()
+        if obj_check_nb is None:
+            CrudContract(session).update(key, key_val, field_name, new_val)
+            return True
+        return False
+    obj_check_email = session.query(Client).filter_by(email=new_val).first()
+    if obj_check_email is None:
+        return False
+    client_id = obj_check_email.id
+    contr = session.query(Contract).filter(getattr(Contract,
+                                                   key) == key_val).first()
+    contr.client_id = client_id
+    session.commit()
+    return True
+
+
 def delete_obj(key, key_val, selected_cls_nb, session):
     selcted_crud = crud_dict_nb[selected_cls_nb]
     del_conf, msg = selcted_crud(session).delete(key, key_val)

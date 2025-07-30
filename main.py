@@ -187,12 +187,13 @@ def update_cl_email(key, key_val, val):
     """
     updated_cl = controller.update_email(key=key, key_val=key_val,
                                          new_email=val, session=session)
-   
+
     if updated_cl:
         typer.echo("The client email has been updated")
         return
     typer.echo("The client email you want to update allredy exists")
     return
+
 
 @app.command()
 @call_auth_permission("update the client.", ["trade", "admin"])
@@ -214,8 +215,8 @@ def update_client_company(key, key_val, val):
 @call_auth_permission("delete an existing user.", ["admin", "trade"])
 def erease_client(key, key_val):
     del_cl_conf, msg = controller.delete_obj(key=key, key_val=key_val,
-                                              selected_cls_nb=2,
-                                              session=session)
+                                             selected_cls_nb=2,
+                                             session=session)
     typer.echo(msg)
     return del_cl_conf
 
@@ -253,18 +254,34 @@ def create_contract(client_email: Annotated[str, typer.Option(
 
 @app.command()
 @call_auth_permission("update the contract numbe.", ["manager", "admin"])
-def update_contract_nb(key, key_val, val):
+def update_cntr_nb(key, key_val, val):
     """
     Update Contract number, by choosing objects identifier field
     and the new number
     """
-    try:
-        controller.update_obj(key=key, key_val=key_val, val=val,
-                              field_name="number", selected_cls_nb=3,
-                              session=session)
-        typer.echo("The contract number has been updated")
-    except Exception as e:
-        typer.echo(f"Error {e} the contract has not been updated")
+    obj_updated = controller.update_contract(key=key, key_val=key_val,
+                                             field_name="number", new_val=val,
+                                             session=session)
+    if obj_updated is True:
+        typer.echo("The Contract number has been updated")
+        return
+    typer.echo("The contract number you gave allredy exists")
+
+
+@app.command()
+@call_auth_permission("update the contract numbe.", ["manager", "admin"])
+def update_cntr_email(key, key_val, val):
+    """
+    Update Contract number, by choosing objects identifier field
+    and the new number
+    """
+    obj_updated = controller.update_contract(key=key, key_val=key_val,
+                                             field_name="email", new_val=val,
+                                             session=session)
+    if obj_updated is True:
+        typer.echo("The Contract email has been updated")
+        return
+    typer.echo("The client email you gave does not exist")
 
 
 @app.command()
@@ -308,8 +325,8 @@ def update_contract_signed(key, key_val, val):
                       ["admin", "trade", "manager"])
 def erease_contract(key, key_val):
     del_c_conf, msg = controller.delete_obj(key=key, key_val=key_val,
-                                              selected_cls_nb=3,
-                                              session=session)
+                                            selected_cls_nb=3,
+                                            session=session)
     typer.echo(msg)
     return del_c_conf
 

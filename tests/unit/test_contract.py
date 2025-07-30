@@ -1,11 +1,11 @@
-from tests.test_models_db import UserFactory, ContractFactory, ClientFactory
+from tests.test_models_db import ContractFactory
 from models import Base, Contract
-
+from tests.unit.test_client import mock_client
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app, update_contract_nb, update_contract_rest, \
-update_contract_signed, erease_contract
+from main import app, update_cntr_nb, update_contract_rest, \
+                 update_contract_signed, erease_contract, update_cntr_email
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 import pytest
@@ -24,6 +24,11 @@ def test_session():
     session.close()
 
 
+def mock_contract(id=19, number="12AB"):
+    contract = ContractFactory.build(id=id, number=number)
+    return contract
+
+
 @pytest.fixture
 def patch_contract():
     """
@@ -31,22 +36,14 @@ def patch_contract():
     and user authentication with permission
     """
     @contextmanager
-    def _patch(dict_usr, user_role, client_email, test_session):
-        if client_email == "no_client@mail.fr":
-            client_email = "other@mail.fr"
-        mock_usr = None
+    def _patch(dict_usr, user_role, test_session):
+        # if client_email == "no_client@mail.fr":
+        #     client_email = "other@mail.fr"
         msg0 = "You are not authenticated."
         if dict_usr:
             msg0 = None
-            mock_usr = UserFactory.build(id=dict_usr.get("id"),
-                                         email="admin@mail.fr")
-            mock_usr.role = user_role
             if user_role not in ['admin', 'manager']:
                 msg0 = "You have no credentials"
-            mock_cl = ClientFactory.build(email=client_email)
-            mock_contract = ContractFactory.build(number="12AB", id=19)
-            old_c = ContractFactory.build(number="12EX")
-            test_session.add_all([mock_usr, mock_contract, old_c, mock_cl])
         with patch('authenitication_authorisation.'
                    'verify_authentication_permission', return_value=msg0), \
              patch('main.session', test_session):
@@ -60,16 +57,19 @@ def patch_contract():
                            'manager'),
                           ('some_cl@mail.fr', '22ZB', 6000, 5000, None, None),
                           ('no_perm@mail.fr', '32BZ', 6000, 5000, {"id": 8},
-                           'support'),
-                          ('dublicate@mail.fr', '12AB', 6000, 5000, {"id": 6},
-                           'admin'),
-                          ('no_client@mail.fr', '74G5', 6500, 4500, {"id": 5},
-                           'admin')])
+                           'support')])
 def test_create_contract(client_email, number, amount, rest_amount, dict_usr,
                          user_role, test_session, patch_contract):
-
+    """
+    Test creating contract with cases, identified and authorized,
+    non identified and identified and not authorized
+    """
+    mock_cl = mock_client(email=client_email)
+    mock_cntr = mock_contract()
+    test_session.add_all([mock_cl, mock_cntr])
+    test_session.commit()
     dt_input = f"{client_email}\n{number}\n{amount}\n{rest_amount}\n"
-    with patch_contract(dict_usr, user_role, client_email, test_session):
+    with patch_contract(dict_usr, user_role, test_session):
         runner.invoke(app, ['create-contract'], input=dt_input)
         contract = test_session.query(Contract).filter_by(
             number=number).first()
@@ -83,30 +83,98 @@ def test_create_contract(client_email, number, amount, rest_amount, dict_usr,
         assert contract is None
 
 
-@pytest.mark.parametrize("client_email, key, key_val, new_nb, dict_usr,"
+@pytest.mark.parametrize('client_email, number, amount, rest_amount,'
+                         'dict_usr, user_role,',
+                         [('dublicate@mail.fr', '12AB', 6000, 5000, {"id": 6},
+                           'admin'),
+                          ('no_client@mail.fr', '74G5', 6500, 4500, {"id": 5},
+                           'admin')])
+def test_no_create_cases(client_email, number, amount, rest_amount, dict_usr,
+                         user_role, test_session, patch_contract):
+    """
+    Test creating contract with cases, identified and authorized,
+    non identified and identified and not authorized
+    """
+    mock_cl = mock_client(email="dublicate@mail.fr")
+    mock_cntr = mock_contract()
+    test_session.add_all([mock_cl, mock_cntr])
+    test_session.commit()
+    dt_input = f"{client_email}\n{number}\n{amount}\n{rest_amount}\n"
+    with patch_contract(dict_usr, user_role, test_session):
+        runner.invoke(app, ['create-contract'], input=dt_input)
+        contract = test_session.query(Contract).filter_by(
+            number=number).first()
+
+    if number == "12AB":
+        assert contract.client.email != client_email
+    else:
+        assert contract is None
+
+
+@pytest.mark.parametrize("key, key_val, new_nb, dict_usr,"
                          "user_role",
-                         [("doom@mail.fr", "id", 19, "12SE", {"id": 33},
+                         [("id", 19, "12SE", {"id": 33},
                            'manager'),
-                          ("doom@mail.fr", "id", 19, "21SE", None, None),
-                          ("doom@mail.fr", "id", 19, "1PER", {"id": 23},
+                          ("id", 19, "21SE", None, None),
+                          ("id", 19, "1PER", {"id": 23},
                            'support')])
-                        #    ('dublicate@mail.fr', "id", 19, '12EX',
-                        #     {"id":6}, 'admin'),
-def test_update_contract_nb(client_email, key, key_val, new_nb, dict_usr,
+def test_update_contract_nb(key, key_val, new_nb, dict_usr,
                             user_role, test_session, patch_contract):
     """
     Test the updating contract number
     """
-    with patch_contract(dict_usr, user_role, client_email, test_session):
-        update_contract_nb(key=key, key_val=key_val, val=new_nb)
+    mock_cntr = mock_contract()
+    test_session.add(mock_cntr)
+    test_session.commit()
+    with patch_contract(dict_usr, user_role, test_session):
+        update_cntr_nb(key=key, key_val=key_val, val=new_nb)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
     if new_nb == '12SE':
         assert contract.number == new_nb
-    elif new_nb == "1PER" or new_nb == "12EX":
-        assert contract.number != new_nb
     else:
-        assert contract is None
+        assert contract.number != new_nb
+
+
+@pytest.mark.parametrize("client_email, key, key_val, new_val, dict_usr,"
+                         "user_role",
+                         [('exist_nb@mail.fr', "id", 19, '12AB',
+                           {"id": 6}, 'admin')])
+def test_contract_nb_dublicate(client_email, key, key_val, new_val, dict_usr,
+                               user_role, test_session, patch_contract):
+    """
+    Test the updating contract number
+    """
+    mock_cl = mock_client(email=client_email)
+    mock_cntr = mock_contract()
+    mock_2cntr = mock_contract(id=18, number="33CC")
+    test_session.add_all([mock_cl, mock_cntr, mock_2cntr])
+    test_session.commit()
+    with patch_contract(dict_usr, user_role, test_session):
+        update_cntr_nb(key=id, key_val=18, val=new_val)
+        contract = test_session.query(Contract).filter_by(id=18).first()
+
+    assert contract.number != new_val
+
+
+@pytest.mark.parametrize("client_email, key, key_val, new_val, dict_usr,"
+                         "user_role",
+                         [("existent_email@mail.fr", "id", 19, "ab@mail.fr",
+                           {"id": 6}, 'admin')])
+def test_contract_existing_email(client_email, key, key_val, new_val, dict_usr,
+                                 user_role, test_session, patch_contract):
+    """
+    Test the updating contract number
+    """
+    mock_cl = mock_client(email=client_email)
+    mock_2cntr = mock_contract(id=18, number="33CC")
+    test_session.add_all([mock_cl, mock_2cntr])
+    test_session.commit()
+    with patch_contract(dict_usr, user_role, test_session):
+        update_cntr_email(key=key, key_val=key_val, val=new_val)
+        contract = test_session.query(Contract).filter_by(id=18).first()
+
+    assert contract.client.email == mock_2cntr.client.email
 
 
 @pytest.mark.parametrize("client_email, key, key_val, rest_amount, dict_usr,"
@@ -122,61 +190,57 @@ def test_update_contract_rest(client_email, key, key_val, rest_amount,
     """
     Test the updating contract number
     """
-    with patch_contract(dict_usr, user_role, client_email, test_session):
+    mock_cntr = mock_contract()
+    test_session.add(mock_cntr)
+    test_session.commit()
+    with patch_contract(dict_usr, user_role, test_session):
         update_contract_rest(key=key, key_val=key_val, val=rest_amount)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
     if client_email == "doom@mail.fr":
         assert contract.rest_amount == rest_amount
-    elif client_email == "doom3@mail.fr":
-        assert contract.rest_amount != rest_amount
     else:
-        assert contract is None
+        assert contract.rest_amount != rest_amount
 
 
-@pytest.mark.parametrize("client_email, key, key_val, sigend, dict_usr,"
+@pytest.mark.parametrize("key, key_val, sigend, state, dict_usr,"
                          "user_role",
-                         [("doom1@mail.fr", "id", 19, "True",
-                           {"id": 33}, 'manager'),
-                          ("doom2@mail.fr", "id", 19, "True",
-                           None, None),
-                          ("doom3@mail.fr", "id", 19, "True",
-                           {"id": 23}, 'support')])
-def test_update_contract_signed(client_email, key, key_val, sigend, dict_usr,
+                         [("id", 19, "True", True, {"id": 33}, 'manager'),
+                          ("id", 19, "True", False, None, None),
+                          ("id", 19, "True", False, {"id": 23}, 'support')])
+def test_update_contract_signed(key, key_val, sigend, state, dict_usr,
                                 user_role, test_session, patch_contract):
     """
     Test the updating contract number
     """
-    with patch_contract(dict_usr, user_role, client_email, test_session):
+    mock_cntr = mock_contract()
+    test_session.add(mock_cntr)
+    test_session.commit()
+    with patch_contract(dict_usr, user_role, test_session):
         update_contract_signed(key=key, key_val=key_val, val=sigend)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
-    if client_email == "doom1@mail.fr":
-        assert contract.sigend is True
-    elif client_email == "doom3@mail.fr":
-        assert contract.sigend is not True
-    else:
-        assert contract is None
+    assert contract.sigend is state
 
 
-@pytest.mark.parametrize("key, key_val, dict_usr, user_role, client_email, conf_del",
-                         [("number", "12AB", {"id": 3}, "admin", "cl@mail.fr",
-                           True),
-                          ("number", "12AB", None, None, "cl@mail.fr", False),
-                          ("number", "12AB", {"id": 4}, "support", "cl@mail.fr",
-                           False)])
-def test_delete_contract(key, key_val, dict_usr, user_role, client_email,
+@pytest.mark.parametrize("key, key_val, dict_usr, user_role, conf_del",
+                         [("number", "12AB", {"id": 3}, "admin", True),
+                          ("number", "12AB", None, None, False),
+                          ("number", "12AB", {"id": 4}, "support", False)])
+def test_delete_contract(key, key_val, dict_usr, user_role,
                          conf_del, test_session, patch_contract):
     """
     Test delete given client
     """
-    with patch_contract(dict_usr, user_role, client_email, test_session):
-        res = erease_contract(key=key, key_val=key_val)
-        contract = test_session.query(Contract).filter_by(email=key_val).first()
+    mock_cntr = mock_contract()
+    test_session.add(mock_cntr)
+    test_session.commit()
+    with patch_contract(dict_usr, user_role, test_session):
+        erease_contract(key=key, key_val=key_val)
+        contract = test_session.query(Contract).filter_by(
+            number=key_val).first()
 
-
-        assert res is conf_del
-        if user_role == 'support':
-            assert contract.email == key_val
+        if conf_del:
+            assert contract is None
         else:
-            contract is None
+            assert contract is not None
