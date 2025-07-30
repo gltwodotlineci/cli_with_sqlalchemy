@@ -180,19 +180,19 @@ def update_client_name(key, key_val, val):
 
 @app.command()
 @call_auth_permission("update the client.", ["trade", "admin"])
-def update_client_email(key, key_val, val):
+def update_cl_email(key, key_val, val):
     """
     Update Client email, by choosing objects identifier field
     and the new email
     """
-    try:
-        controller.update_obj(key=key, key_val=key_val, val=val,
-                              field_name="email", selected_cls_nb=2,
-                              session=session)
-        typer.echo("The user email has been updated")
-    except Exception as e:
-        typer.echo(f"Error {e} the user has not been updated")
-
+    updated_cl = controller.update_email(key=key, key_val=key_val,
+                                         new_email=val, session=session)
+   
+    if updated_cl:
+        typer.echo("The client email has been updated")
+        return
+    typer.echo("The client email you want to update allredy exists")
+    return
 
 @app.command()
 @call_auth_permission("update the client.", ["trade", "admin"])

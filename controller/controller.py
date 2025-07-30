@@ -3,7 +3,6 @@ from controller.client import CrudClient
 from controller.user import CrudUser
 from controller.contract import CrudContract
 from controller.event import CrudEvent
-from authenitication_authorisation import verify_client
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from datetime import datetime, timezone, timedelta
@@ -134,6 +133,15 @@ def update_obj(key, key_val, val, field_name, selected_cls_nb, session):
     obj = crud_obj(session).update(key, key_val=key_val,
                                    field_name=field_name, data=val)
     return obj
+
+
+def update_email(key, key_val, new_email, session):
+    obj_check = session.query(Client).filter_by(email=new_email).first()
+    if obj_check is not None:
+        return False
+    CrudClient(session).update(key, key_val=key_val,
+                               field_name="email", data=new_email)
+    return True
 
 
 def delete_obj(key, key_val, selected_cls_nb, session):

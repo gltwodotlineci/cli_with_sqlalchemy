@@ -4,7 +4,7 @@ from models import Base, Client
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app, update_client_name, update_client_email, erease_client, \
+from main import app, update_client_name, update_cl_email, erease_client, \
                  update_client_company
 import pytest
 from sqlalchemy.orm import sessionmaker
@@ -144,11 +144,29 @@ def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
     test_session.add(client)
     test_session.commit()
     with patch_client(dict_usr, user_role, test_session):
-        update_client_email(key=key, key_val=key_val, val=new_email)
+        update_cl_email(key=key, key_val=key_val, val=new_email)
         updated_cl = test_session.query(Client).filter_by(id=key_val).first()
     if new_email == 'Neo@mail.fr':
         assert updated_cl.email == new_email
     else:
+        assert updated_cl.email != new_email
+
+
+@pytest.mark.parametrize("key, key_val, new_email, dict_usr, user_role",
+                         [("id", 98, "Neo@mail.fr", {"id": 99}, 'trade'),])
+def test_update_no_dublicate_email(key, key_val, new_email, dict_usr,
+                                   user_role, test_session, patch_client):
+    """
+    Test the updating email but avoidn dublicate email
+    """
+    client = mock_client()
+    cl2 = mock_client(id=91, email=new_email)
+    test_session.add_all([client, cl2])
+    test_session.commit()
+    with patch_client(dict_usr, user_role, test_session):
+        update_cl_email(key=key, key_val=key_val, val=new_email)
+        updated_cl = test_session.query(Client).filter_by(id=key_val).first()
+
         assert updated_cl.email != new_email
 
 
