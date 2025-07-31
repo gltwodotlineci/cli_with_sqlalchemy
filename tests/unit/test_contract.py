@@ -230,7 +230,7 @@ def test_update_contract_signed(key, key_val, sigend, state, dict_usr,
 def test_delete_contract(key, key_val, dict_usr, user_role,
                          conf_del, test_session, patch_contract):
     """
-    Test delete given client
+    Test delete given contract
     """
     mock_cntr = mock_contract()
     test_session.add(mock_cntr)

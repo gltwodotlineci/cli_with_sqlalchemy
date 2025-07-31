@@ -1,6 +1,7 @@
 from authenitication_authorisation import call_auth_permission
 from sentry_sdk.integrations.typer import TyperIntegration
 from typing_extensions import Annotated
+from datetime import datetime
 
 import controller.controller as controller
 import views.show_list as view_all
@@ -379,9 +380,10 @@ def update_event_start(key, key_val, val):
     Update event starting date, by choosing objects identifier field
     and the new starting date
     """
+    new_date = datetime.strptime(val, "%Y-%m-%d").date()
     updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="starting_date", val=val,
-                                    selected_cls_nb=4)
+                                    field_name="starting_date", val=new_date,
+                                    selected_cls_nb=4, session=session)
 
     if not updated:
         typer.echo("Error, The event starting date has not been been updated")
@@ -396,9 +398,10 @@ def update_event_end(key, key_val, val):
     Update event ending date, by choosing objects identifier field
     and the new ending date
     """
+    new_date = datetime.strptime(val, "%Y-%m-%d").date()
     updated = controller.update_obj(key=key, key_val=key_val,
-                                    field_name="ending_date", val=val,
-                                    selected_cls_nb=4)
+                                    field_name="ending_date", val=new_date,
+                                    selected_cls_nb=4, session=session)
 
     if not updated:
         typer.echo("Error, The event ending date has not been been updated")
@@ -425,14 +428,14 @@ def update_event_location(key, key_val, val):
 @app.command()
 @call_auth_permission("update the event's atendees number.",
                       ["trade", "admin", "support"])
-def update_event_atendees(key, key_val, val):
+def update_event_attendees(key, key_val, val):
     """
     Update event atendees number, by choosing objects identifier field
     and the new atendees number
     """
     updated = controller.update_obj(key=key, key_val=key_val,
                                     field_name="atendees", val=val,
-                                    selected_cls_nb=4)
+                                    selected_cls_nb=4, session=session)
 
     if not updated:
         msg = "Error, The event atendees number has not been been updated"
@@ -441,8 +444,11 @@ def update_event_atendees(key, key_val, val):
 
 
 @app.command()
+@app.command()
+@call_auth_permission("update the event's atendees number.",
+                      ["trade", "admin"])
 def erease_event(key, key_val):
-    del_ev_conf, msg = controller.delete_obj(key, key_val, 4)
+    del_ev_conf, msg = controller.delete_obj(key, key_val, 4, session)
     typer.echo(msg)
     return del_ev_conf
 
