@@ -46,7 +46,9 @@ def show_contracts(session, signed=None, payed=None):
     """
     Display a list of all contracts in the system.
     """
-    contracts = controller.show_all_objects(3, session=session)
+    contracts = controller.all_contracts(session=session, signed=signed,
+                                         payed=payed)
+    # controller.show_all_objects(3, session=session)
     if not contracts:
         print("No contracts found.")
         return False

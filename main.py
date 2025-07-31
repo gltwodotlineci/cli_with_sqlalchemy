@@ -483,17 +483,18 @@ def filtered_contracts():
     print("for the payed contract write:          '3' ")
     print("for the unpayed contract write:        '4' ")
     x = input("Please Write 1, 2, 3 or 4 ")
-    if x in ['1', '2', '3', '4']:
-        match x:
-            case '1':
-                view_all.show_contracts(session, signed=True)
-            case '2':
-                view_all.show_contracts(session, signed=False)
-            case '3':
-                view_all.show_contracts(session, payed=True)
-            case '4':
-                view_all.show_contracts(session, payed=False)
-    print("Plese try again and choose between the numbers 1, 2, 3 or 4")
+    if x not in ['1', '2', '3', '4']:
+        print("Plese try again and choose between the numbers 1, 2, 3 or 4")
+        return
+    match x:
+        case '1':
+            return view_all.show_contracts(session, signed=True)
+        case '2':
+            return view_all.show_contracts(session, signed=False)
+        case '3':
+            return view_all.show_contracts(session, payed=True)
+        case '4':
+            return view_all.show_contracts(session, payed=False)
 
 
 @app.command()

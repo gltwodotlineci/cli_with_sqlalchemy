@@ -179,8 +179,8 @@ def show_all_objects(selected_cls_nb, session):
     return selcted_crud(session).all()
 
 
-def all_contracts(signed=None, payed=None):
-    contracts = CrudContract(session0).all()
+def all_contracts(session, signed=None, payed=None):
+    contracts = CrudContract(session).all()
     if signed is None and payed is None:
         return contracts
     if signed is True:

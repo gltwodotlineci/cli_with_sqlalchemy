@@ -1,5 +1,4 @@
 from models import Contract
-from sqlalchemy.orm.attributes import flag_modified
 
 
 class CrudContract:
