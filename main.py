@@ -460,17 +460,17 @@ Show
 
 @app.command()
 def users():
-    view_all.show_users()
+    return view_all.show_users(session)
 
 
 @app.command()
 def clients():
-    view_all.show_clients()
+    return view_all.show_clients(session)
 
 
 @app.command()
 def contracts():
-    view_all.show_contracts()
+    return view_all.show_contracts(session)
 
 
 @app.command()
@@ -486,19 +486,19 @@ def filtered_contracts():
     if x in ['1', '2', '3', '4']:
         match x:
             case '1':
-                view_all.show_contracts(signed=True)
+                view_all.show_contracts(session, signed=True)
             case '2':
-                view_all.show_contracts(signed=False)
+                view_all.show_contracts(session, signed=False)
             case '3':
-                view_all.show_contracts(payed=True)
+                view_all.show_contracts(session, payed=True)
             case '4':
-                view_all.show_contracts(payed=False)
+                view_all.show_contracts(session, payed=False)
     print("Plese try again and choose between the numbers 1, 2, 3 or 4")
 
 
 @app.command()
 def events():
-    view_all.show_events()
+    return view_all.show_events(session=session)
 
 
 @app.command()

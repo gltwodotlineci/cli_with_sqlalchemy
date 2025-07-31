@@ -174,9 +174,9 @@ def show_element(key, key_val, selected_cls_nb):
     return selcted_crud(session0).get(key, key_val)
 
 
-def show_all_objects(selected_cls_nb):
+def show_all_objects(selected_cls_nb, session):
     selcted_crud = crud_dict_nb[selected_cls_nb]
-    return selcted_crud(session0).all()
+    return selcted_crud(session).all()
 
 
 def all_contracts(signed=None, payed=None):
