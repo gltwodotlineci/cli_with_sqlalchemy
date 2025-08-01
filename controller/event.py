@@ -1,6 +1,4 @@
 from models import Event
-from sqlalchemy.orm.attributes import flag_modified
-from datetime import datetime
 
 
 class CrudEvent:

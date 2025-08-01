@@ -3,8 +3,8 @@ from controller.client import CrudClient
 from controller.user import CrudUser
 from controller.contract import CrudContract
 from controller.event import CrudEvent
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+# from sqlalchemy import create_engine
+# from sqlalchemy.orm import sessionmaker
 from datetime import datetime, timezone, timedelta
 import jwt
 import os
@@ -13,24 +13,24 @@ from dotenv import load_dotenv
 # Get the SQLAlchemy engine logger
 
 load_dotenv(dotenv_path='.env', override=True)
-engine = create_engine("sqlite:///data/data.db", echo=False)
-with engine.connect() as conn:
-    print("  ")
+# engine = create_engine("sqlite:///data/data.db", echo=False)
+# with engine.connect() as conn:
+#     print("  ")
 
-Session = sessionmaker(bind=engine)
-session0 = Session()
+# Session = sessionmaker(bind=engine)
+# session0 = Session()
 
 class_names = {1: User, 2: Client, 3: Contract, 4: Event}
 crud_dict_nb = {1: CrudUser, 2: CrudClient,
                 3: CrudContract, 4: CrudEvent}
 
 
-def login_usr(email: str, password) -> User | None:
+def login_usr(email: str, password, session) -> User | None:
 
     try:
         print(" ")
-        user = session0.query(User).filter_by(email=email,
-                                              password=password).first()
+        user = session.query(User).filter_by(email=email,
+                                             password=password).first()
         now = datetime.now(timezone.utc)
         payload = {"id": str(user.id),
                    "iat": now,
@@ -169,9 +169,9 @@ def delete_obj(key, key_val, selected_cls_nb, session):
     return del_conf, msg
 
 
-def show_element(key, key_val, selected_cls_nb):
+def show_element(key, key_val, selected_cls_nb, session):
     selcted_crud = crud_dict_nb[selected_cls_nb]
-    return selcted_crud(session0).get(key, key_val)
+    return selcted_crud(session).get(key, key_val)
 
 
 def show_all_objects(selected_cls_nb, session):

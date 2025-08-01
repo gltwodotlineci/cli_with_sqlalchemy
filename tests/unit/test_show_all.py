@@ -31,15 +31,15 @@ def mock_users(test_session):
 
 
 def mock_clients(test_session):
-    cl1 = mock_client(id=21)
-    cl2 = mock_client(id=22)
+    cl1 = mock_client(id=21, email="c1@mail.fr")
+    cl2 = mock_client(id=22, email="c2@mail.fr")
     test_session.add_all([cl1, cl2])
     test_session.commit()
 
 
 def mock_contracts(test_session):
-    contr1 = mock_contract(id=30)
-    contr2 = mock_contract(id=31)
+    contr1 = mock_contract(id=30, number="1111")
+    contr2 = mock_contract(id=31, number="1222")
     test_session.add_all([contr1, contr2])
     test_session.commit()
 
@@ -84,7 +84,7 @@ def test_show_users(dict_usr, user_role, with_data, result,
     """"
     Testing the show of all users:
     """
-    list_acces = ['admin', 'trade', 'support']
+    list_acces = ['admin', 'trade']
     if with_data:
         mock_users(test_session=test_session)
 

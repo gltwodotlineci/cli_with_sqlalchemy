@@ -16,10 +16,8 @@ import dotenv
 from dotenv import load_dotenv
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-# Get the SQLAlchemy engine logger
 
 load_dotenv(dotenv_path='.env', override=True)
-
 
 dotenv.load_dotenv('.env')
 
@@ -31,7 +29,6 @@ sentry_sdk.init(
 )
 
 app = typer.Typer()
-
 
 engine = create_engine("sqlite:///data/data.db", echo=False)
 
@@ -45,7 +42,7 @@ def login(email: Annotated[str, typer.Option(
           mdp: Annotated[str, typer.Option(
               prompt=True, hide_input=True,
               callback=validator.check_password)]):
-    user = controller.login_usr(email=email, password=mdp)
+    user = controller.login_usr(email=email, password=mdp, session=session)
     # x = 1 + 'c'
     if user is None:
         print("Incorrect Password or email. Please try again!")
@@ -444,7 +441,6 @@ def update_event_attendees(key, key_val, val):
 
 
 @app.command()
-@app.command()
 @call_auth_permission("update the event's atendees number.",
                       ["trade", "admin"])
 def erease_event(key, key_val):
@@ -503,9 +499,11 @@ def events():
 
 
 @app.command()
-def user(user_id: Annotated[int, typer.Option(prompt=True)]):
-    if not show.show_user(user_id):
-        print(f"No user found with ID {user_id}.")
+def user(email: Annotated[str, typer.Option(prompt=True)]):
+    if not show.show_user(email, session):
+        print(f"No user found with ID {email}.")
+        raise typer.Exit(code=1)
+    raise typer.Exit(code=0)
 
 
 @app.command()
@@ -513,20 +511,26 @@ def client(client_email:
            Annotated[str, typer.Option(
                prompt=True, callback=validator.check_valid_email)]):
 
-    if not show.show_client(client_email):
+    if not show.show_client(client_email, session):
         print(f"No client found with email {client_email}.")
+        raise typer.Exit(code=1)
+    raise typer.Exit(code=0)
 
 
 @app.command()
 def contract(contract_nb: Annotated[str, typer.Option(prompt=True)]):
-    if not show.show_contract(contract_nb):
+    if not show.show_contract(contract_nb, session):
         print(f"No contract found with number {contract_nb}.")
+        raise typer.Exit(code=1)
+    raise typer.Exit(code=0)
 
 
 @app.command()
 def event(event_id: Annotated[int, typer.Option(prompt=True)]):
-    if not show.show_event(event_id):
+    if not show.show_event(event_id, session):
         print(f"No event found with ID {event_id}.")
+        raise typer.Exit(code=1)
+    raise typer.Exit(code=0)
 
 
 @app.command()

@@ -1,5 +1,4 @@
 from models import Client
-from sqlalchemy.orm.attributes import flag_modified
 
 
 class CrudClient:
