@@ -3,22 +3,14 @@ from controller.client import CrudClient
 from controller.user import CrudUser
 from controller.contract import CrudContract
 from controller.event import CrudEvent
-# from sqlalchemy import create_engine
-# from sqlalchemy.orm import sessionmaker
+
 from datetime import datetime, timezone, timedelta
 import jwt
 import os
 from dotenv import load_dotenv
 
-# Get the SQLAlchemy engine logger
-
 load_dotenv(dotenv_path='.env', override=True)
-# engine = create_engine("sqlite:///data/data.db", echo=False)
-# with engine.connect() as conn:
-#     print("  ")
 
-# Session = sessionmaker(bind=engine)
-# session0 = Session()
 
 class_names = {1: User, 2: Client, 3: Contract, 4: Event}
 crud_dict_nb = {1: CrudUser, 2: CrudClient,

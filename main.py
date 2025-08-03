@@ -7,7 +7,6 @@ import controller.controller as controller
 import views.show_list as view_all
 import validator
 import views.show_element as show
-import views.show_my_objects as my_obj
 
 import typer
 import sentry_sdk
@@ -531,24 +530,6 @@ def event(event_id: Annotated[int, typer.Option(prompt=True)]):
         print(f"No event found with ID {event_id}.")
         raise typer.Exit(code=1)
     raise typer.Exit(code=0)
-
-
-@app.command()
-def my_clients():
-    if not my_obj.show_my_clients():
-        print("You have no clients.")
-
-
-@app.command()
-def my_contracts():
-    if not my_obj.show_my_contracts():
-        print("You have no contracts.")
-
-
-@app.command()
-def my_events():
-    if not my_obj.show_my_events():
-        print("You have no events.")
 
 
 if __name__ == "__main__":
