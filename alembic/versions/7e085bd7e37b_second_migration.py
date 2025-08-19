@@ -1,8 +1,8 @@
-"""modify event
+"""second migration
 
-Revision ID: 0048f614c70a
+Revision ID: 7e085bd7e37b
 Revises: 
-Create Date: 2025-06-30 12:53:47.652198
+Create Date: 2025-08-18 22:29:50.336923
 
 """
 from typing import Sequence, Union
@@ -12,7 +12,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = '0048f614c70a'
+revision: str = '7e085bd7e37b'
 down_revision: Union[str, Sequence[str], None] = None
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
@@ -27,19 +27,20 @@ def upgrade() -> None:
     sa.Column('email', sa.String(), nullable=False),
     sa.Column('password', sa.String(), nullable=False),
     sa.Column('role', sa.String(), nullable=False),
-    sa.CheckConstraint("role IN ('admin', 'manager', 'trade', 'support')", name='check_user_role'),
+    sa.CheckConstraint("role IN ('admin', 'manager', 'trader', 'support')", name='check_user_role'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('email')
     )
     op.create_table('client',
     sa.Column('id', sa.Integer(), nullable=False),
-    sa.Column('partner_id', sa.Integer(), nullable=True),
+    sa.Column('trader_id', sa.Integer(), nullable=True),
     sa.Column('full_name', sa.String(), nullable=False),
     sa.Column('email', sa.String(), nullable=False),
+    sa.Column('phone', sa.String(), nullable=True),
     sa.Column('company_name', sa.String(), nullable=False),
     sa.Column('cration_date', sa.DateTime(), nullable=False),
     sa.Column('last_update', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['partner_id'], ['user.id'], ),
+    sa.ForeignKeyConstraint(['trader_id'], ['user.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('contract',
@@ -49,7 +50,7 @@ def upgrade() -> None:
     sa.Column('date', sa.DateTime(), nullable=False),
     sa.Column('amount', sa.Integer(), nullable=False),
     sa.Column('rest_amount', sa.Integer(), nullable=True),
-    sa.Column('sigend', sa.Boolean(), nullable=False),
+    sa.Column('signed', sa.Boolean(), nullable=False),
     sa.ForeignKeyConstraint(['client_id'], ['client.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
@@ -62,7 +63,7 @@ def upgrade() -> None:
     sa.Column('ending_date', sa.DateTime(), nullable=False),
     sa.Column('location', sa.String(), nullable=False),
     sa.Column('atendees', sa.Integer(), nullable=False),
-    sa.Column('note', sa.String(), nullable=True),
+    sa.Column('notes', sa.String(), nullable=True),
     sa.ForeignKeyConstraint(['client_id'], ['client.id'], ),
     sa.ForeignKeyConstraint(['contract_id'], ['contract.id'], ),
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], ),

@@ -24,7 +24,7 @@ class UserFactory(SQLAlchemyModelFactory):
     name = factory.Faker('name')
     email = factory.Faker('email')
     password = factory.Faker('password')
-    role = factory.Iterator(['admin', 'trade', 'manager', 'support'])
+    role = factory.Iterator(['admin', 'trader', 'manager', 'support'])
 
     class Meta:
         model = User
@@ -52,7 +52,7 @@ class ContractFactory(SQLAlchemyModelFactory):
     date = factory.Faker('date_time_this_decade')
     amount = factory.Faker('pyint', min_value=1, max_value=1000000)
     rest_amount = factory.Faker('pyint', min_value=1, max_value=1000000)
-    sigend = factory.LazyFunction(lambda: False)
+    signed = factory.LazyFunction(lambda: False)
 
     class Meta:
         model = Contract
@@ -68,7 +68,7 @@ class EventFactory(SQLAlchemyModelFactory):
     ending_date = factory.Faker('date_time_this_decade')
     location = factory.Faker('word')
     atendees = factory.Faker('pyint')
-    note = factory.Faker('word')
+    notes = factory.Faker('word')
 
     class Meta:
         model = Event

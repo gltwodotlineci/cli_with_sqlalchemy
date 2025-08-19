@@ -1,4 +1,5 @@
 from models import Client
+from datetime import datetime
 
 
 class CrudClient:
@@ -22,6 +23,7 @@ class CrudClient:
     def update(self, key, key_val, field_name, data):
         client = self.get(key, key_val)
         setattr(client, field_name, data)
+        client.last_update = datetime.now()
         self.session.add(client)
         self.session.commit()
 

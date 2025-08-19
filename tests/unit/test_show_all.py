@@ -24,7 +24,7 @@ def test_session():
 
 
 def mock_users(test_session):
-    user1 = mock_user(11, 'a@mail.fr', 'trade')
+    user1 = mock_user(11, 'a@mail.fr', 'trader')
     user2 = mock_user(12, 'b@mail.fr', 'manager')
     test_session.add_all([user1, user2])
     test_session.commit()
@@ -75,7 +75,7 @@ def patch_main():
 
 
 @pytest.mark.parametrize("dict_usr, user_role, with_data, result",
-                         [({id: 1}, 'trade', True, True),
+                         [({id: 1}, 'trader', True, True),
                           ({id: 1}, 'admin', False, False),
                           (None, None, True, False),
                           ({id: 1}, 'manager', True, False)])
@@ -84,7 +84,7 @@ def test_show_users(dict_usr, user_role, with_data, result,
     """"
     Testing the show of all users:
     """
-    list_acces = ['admin', 'trade']
+    list_acces = ['admin', 'trader']
     if with_data:
         mock_users(test_session=test_session)
 
@@ -95,7 +95,7 @@ def test_show_users(dict_usr, user_role, with_data, result,
 
 
 @pytest.mark.parametrize("dict_usr, user_role, with_data, result",
-                         [({id: 1}, 'trade', True, True),
+                         [({id: 1}, 'trader', True, True),
                           ({id: 1}, 'admin', False, False),
                           (None, None, True, False),
                           ({id: 1}, 'manager', True, False)])
@@ -104,7 +104,7 @@ def test_show_clients(dict_usr, user_role, with_data, result,
     """"
     Testing the show of all clients:
     """
-    list_acces = ['admin', 'trade']
+    list_acces = ['admin', 'trader']
     if with_data:
         mock_clients(test_session=test_session)
 
@@ -124,7 +124,7 @@ def test_show_contracts(dict_usr, user_role, with_data, result,
     """"
     Testing the show of all contracts:
     """
-    list_acces = ['admin', 'trade', 'manager']
+    list_acces = ['admin', 'trader', 'manager']
     if with_data:
         mock_contracts(test_session=test_session)
 
@@ -144,7 +144,7 @@ def test_show_events(dict_usr, user_role, with_data, result,
     """"
     Testing the show of all contracts:
     """
-    list_acces = ['admin', 'trade', 'support']
+    list_acces = ['admin', 'trader', 'support']
     if with_data:
         mock_events(test_session=test_session)
 

@@ -1,4 +1,5 @@
 from models import Contract
+from datetime import datetime
 
 
 class CrudContract:
@@ -22,6 +23,7 @@ class CrudContract:
     def update(self, key, key_val, field_name, data):
         contract = self.get(key, key_val)
         setattr(contract, field_name, data)
+        contract.last_update = datetime.now()
         self.session.commit()
 
     def all(self):

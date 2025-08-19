@@ -35,7 +35,7 @@ def patch_user():
         msg0 = "You are not authenticated."
         if dict_usr:
             msg0 = None
-            if user_role not in ['admin', 'trade']:
+            if user_role not in ['admin', 'trader']:
                 msg0 = "You have no credentials create a new client"
         with patch('main.session', test_session), \
             patch('authenitication_authorisation.'
@@ -47,11 +47,11 @@ def patch_user():
 @pytest.mark.parametrize("name, email, msg, exit, dict_usr, user_role,"
                          " password, role",
                          [('Aqif', 'gl9@mail.fr', '', 0,
-                           {'id': 33}, 'admin', '123', 'trade'),
+                           {'id': 33}, 'admin', '123', 'trader'),
                           ('Anna', 'an@mail.fr', 'You are not authenticated.',
                            0, None, None, '123', 'support'),
                           ('Marko', 'mar@mail.fr', 'You have no credentials',
-                           0, {'id': 33}, 'manager', '123', 'trade')])
+                           0, {'id': 33}, 'manager', '123', 'trader')])
 def test_create_user(name, email, msg, exit, dict_usr, user_role,
                      password, role, test_session, patch_user):
     """
@@ -79,7 +79,7 @@ def test_create_user(name, email, msg, exit, dict_usr, user_role,
 @pytest.mark.parametrize("name, email, msg, exit, dict_usr, user_role,"
                          " password, role",
                          [('Décard Jédà', 'ad@oc.fr', 'Invalid email:', 1,
-                           {'id': 3}, 'trade', '123', 'manager')])
+                           {'id': 3}, 'trader', '123', 'manager')])
 def test_no_dublicate_user(name, email, msg, exit, dict_usr, user_role,
                            password, role, test_session, patch_user):
     """
@@ -102,7 +102,7 @@ def test_no_dublicate_user(name, email, msg, exit, dict_usr, user_role,
 
 
 @pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
-                         [("id", 1, "Nuovo", {"id": 1}, 'trade'),
+                         [("id", 1, "Nuovo", {"id": 1}, 'trader'),
                           ("id", 2, "Nonov", None, None),
                           ("id", 3, "Nonov", {"id": 2}, 'manager')])
 def test_update_user_name(key, key_val, new_name, dict_usr,
@@ -128,7 +128,7 @@ def test_update_user_name(key, key_val, new_name, dict_usr,
 
 
 @pytest.mark.parametrize("key, key_val, new_role, dict_usr, user_role,",
-                         [("id", 1, "trade", {"id": 1}, 'admin'),
+                         [("id", 1, "trader", {"id": 1}, 'admin'),
                           ("id", 1, "support", None, None),
                           ("id", 1, "admin", {"id": 2}, 'support')])
 def test_update_user_role(key, key_val, new_role, dict_usr, user_role,
@@ -144,7 +144,7 @@ def test_update_user_role(key, key_val, new_role, dict_usr, user_role,
         update_user_role(key=key, key_val=key_val, val=new_role)
         user = test_session.query(User).filter_by(id=key_val).first()
 
-    if new_role == "trade":
+    if new_role == "trader":
         assert user.role == new_role
     else:
         assert user.role != new_role

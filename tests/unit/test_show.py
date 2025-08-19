@@ -49,8 +49,8 @@ def patch_main():
 
 
 @pytest.mark.parametrize("given_email, dict_usr, user_role, msg, result",
-                         [('a@mail.fr', {id: 1}, 'trade',
-                           'Email: a@mail.fr , Role: trade', 0),
+                         [('a@mail.fr', {id: 1}, 'trader',
+                           'Email: a@mail.fr , Role: trader', 0),
                           ('b@mail.fr', {id: 1}, 'admin',
                            'Email: b@mail.fr , Role: manager', 0),
                           ('a@mail.fr', None, None,
@@ -64,7 +64,7 @@ def test_show_user(given_email, dict_usr, user_role, msg,
     """
     Testing one user show
     """
-    list_acces = ['admin', 'trade']
+    list_acces = ['admin', 'trader']
     mock_users(test_session)
     with patch_main(dict_usr, user_role, list_acces, test_session):
         res = runner.invoke(app, ['user'], input=f"{given_email}\n")
@@ -74,7 +74,7 @@ def test_show_user(given_email, dict_usr, user_role, msg,
 
 
 @pytest.mark.parametrize("given_email, dict_usr, user_role, msg, result",
-                         [('c1@mail.fr', {id: 1}, 'trade',
+                         [('c1@mail.fr', {id: 1}, 'trader',
                            'Client email: c1@mail.fr', 0),
                           ('c2@mail.fr', {id: 1}, 'admin',
                            'Client email: c2@mail.fr', 0),
@@ -89,7 +89,7 @@ def test_show_client(given_email, dict_usr, user_role, msg,
     """
     Show one specific client details
     """
-    list_acces = ['admin', 'trade']
+    list_acces = ['admin', 'trader']
     mock_clients(test_session)
     with patch_main(dict_usr, user_role, list_acces, test_session):
         res = runner.invoke(app, ['client'], input=f"{given_email}\n")
@@ -107,8 +107,8 @@ def test_show_client(given_email, dict_usr, user_role, msg,
                            1),
                           ('1NOO', {id: 1}, 'admin',
                            'No contract found with number 1NOO', 1),
-                          ('1111', {id: 1}, 'trade', 'You have no credentials',
-                           1)])
+                          ('1111', {id: 1}, 'trader',
+                           'You have no credentials', 1)])
 def test_show_contract(given_number, dict_usr, user_role, msg,
                        result, test_session, patch_main):
     """

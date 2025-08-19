@@ -19,7 +19,7 @@ def show_user(email, session):
     return True
 
 
-@call_auth_permission("your clients list", ["trade", "admin"])
+@call_auth_permission("your clients list", ["trader", "admin"])
 def show_client(client_email, session):
     """
     Display a specific client by their email.
@@ -31,7 +31,10 @@ def show_client(client_email, session):
     print("     ***     ***     *** ")
     m1 = f"ID: {client.id}, Name: {client.full_name}, Email: {client.email}"
     m2 = f", Company: {client.company_name}"
-    print(f"{m1} {m2}")
+    m3 = ""
+    if client.last_update:
+        m3 = f" updated at: {client.last_update}"
+    print(f"{m1} {m2} {m3}")
     print("     ***     ***     *** ")
     return True
 
@@ -48,12 +51,15 @@ def show_contract(contract_nb, session):
     print("     ***     ***     *** ")
     m1 = f"ID: {contract.id}, Client Name: {contract.client.full_name}, "
     m2 = f"Contract Number: {contract.number}, Amount: {contract.amount}"
-    print(f"{m1} {m2}")
+    m3 = ""
+    if contract.last_update:
+        m3 = f" - updated at: {contract.last_update}"
+    print(f"{m1} {m2} {m3}")
     print("     ***     ***     *** ")
     return True
 
 
-@call_auth_permission("the events list", ["trade", "support", "admin"])
+@call_auth_permission("the events list", ["trader", "support", "admin"])
 def show_event(event_id: int, session):
     """
     Display a specific event by its ID.
@@ -67,7 +73,7 @@ def show_event(event_id: int, session):
     m2 = f"Starting Date: {event.starting_date}, Ending Date: "
     m3 = f"{event.ending_date}, Support Contact: {event.user.email}, Location"
     m4 = f" : {event.location}, Attendees: {event.atendees},"
-    m5 = f" Note: {event.note}"
+    m5 = f" Note: {event.notes}"
     print(f"{m1} {m2} {m3} {m4} {m5}")
     print("     ***     ***     *** ")
     return True

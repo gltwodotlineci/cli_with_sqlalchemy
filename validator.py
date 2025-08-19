@@ -56,9 +56,9 @@ def check_existing_user(value: str) -> str:
 
 
 def validate_role(value: str) -> str:
-    if value not in ['admin', 'trade', 'manager', 'support']:
+    if value not in ['admin', 'trader', 'manager', 'support']:
         msg0 = "Invalid role. "
-        msg1 = "Please choose from 'admin', 'trade', 'manager', 'support'."
+        msg1 = "Please choose from 'admin', 'trader', 'manager', 'support'."
         msg = f"{msg0}{msg1}"
         raise typer.BadParameter(msg)
     return value
@@ -69,19 +69,3 @@ def parse_date(value: str) -> date:
         return datetime.strptime(value, "%Y-%m-%d").date()
     except ValueError:
         raise typer.BadParameter("Date must be in YYYY-MM-DD format")
-
-
-def valid_user_support(value: str) -> User:
-    check_email_log(value)
-    try:
-        user = session.query(User).filter_by(email=value).first()
-        if user is None:
-            print("No user found with the provided email.")
-            return None
-        if user.role == "support":
-            return user
-        print("The user is not a support user.")
-        return None
-    except Exception as e:
-        print(f"An error occurred while retrieving the user: {e}")
-        return None

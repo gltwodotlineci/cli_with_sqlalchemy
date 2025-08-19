@@ -1,4 +1,4 @@
-from models import User, Client
+from models import User
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
@@ -16,29 +16,6 @@ load_dotenv(dotenv_path='.env', override=True)
 engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)
 session = Session()
-
-
-# class AuthError(Exception):
-#     """
-#     Creating new Exception
-#     """
-#     def __init__(self, message):
-#         super().__init__(message)
-#         self.message = message
-
-
-# def check_authotication_authorisation(role=None):
-#     """
-#     Check if the user is authenticated and if he has the
-#     authorisations to operate.
-#     """
-#     user, _ = get_actual_user()
-#     if user is None:
-#         raise AuthError("You are not authenticated")
-#     perm, _ = permission(role, user)
-#     if perm is False:
-#         raise AuthError("You do not have any permission for this operation")
-#     return user
 
 
 def authenticate():
@@ -94,14 +71,6 @@ def verify_user(role: str, obj: str):
     return callback
 
 
-def permission_create_user(user):
-    try:
-        return user.role == "admin"
-    except Exception as e:
-        print(f"An error occurred while checking permissions: {e}")
-        return False
-
-
 def permission(role_list: list[str], user: User):
     try:
         if user.role in role_list:
@@ -112,13 +81,13 @@ def permission(role_list: list[str], user: User):
         return False, None
 
 
-def verify_client(email):
-    return session.query(Client).filter_by(email=email).first()
-    # try:
-    #     client = session.query(Client).filter_by(email=email).first()
-    #     return client
-    # except Exception:
-    #     return False
+# def verify_client(email):
+#     return session.query(Client).filter_by(email=email).first()
+#     # try:
+#     #     client = session.query(Client).filter_by(email=email).first()
+#     #     return client
+#     # except Exception:
+#     #     return False
 
 
 def my_token():

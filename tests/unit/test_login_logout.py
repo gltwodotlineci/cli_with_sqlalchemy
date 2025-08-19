@@ -9,7 +9,7 @@ runner = CliRunner()
 @pytest.mark.parametrize("email, password, role, name, response",
                          [("anna@mail.fr", "123", "admin", "Anna",
                            "Welcome Anna"),
-                          ("wrong@mail.fr", "123", "trade", "W",
+                          ("wrong@mail.fr", "123", "trader", "W",
                            "Incorrect Password or email. Please try again!")])
 def test_login(email, password, role, name, response):
     mock_user = MagicMock()

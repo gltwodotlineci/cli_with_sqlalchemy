@@ -38,7 +38,7 @@ def patch_event():
         msg0 = "You are not authenticated."
         if dict_usr:
             msg0 = None
-            if user_role not in ['admin', 'trade', 'support']:
+            if user_role not in ['admin', 'trader', 'support']:
                 msg0 = "You have no credentials"
 
         with patch('authenitication_authorisation.'
@@ -51,11 +51,11 @@ def patch_event():
 
 
 @pytest.mark.parametrize('dict_usr, contract_nb, starting_date, ending_date,'
-                         'support_email, location, atendees, note, user_role,'
+                         'support_email, location, atendees, notes, user_role,'
                          'msg',
                          [({'id': 49}, '123A', '2026-01-11', '2026-01-11',
                            'support@mail.fr', 'Kehl', 15, 'No note',
-                           'trade', 'The event of 2026-01-11'),
+                           'trader', 'The event of 2026-01-11'),
                           (None, 'BZ28', '2026-01-11', '2026-01-11',
                            'support@mail.fr', 'Kehl', 15, 'No auth',
                            None, "You are not authenticated."),
@@ -69,7 +69,7 @@ def patch_event():
                            'no_suppsupport@mail.fr', 'Kehl', 5, '0 support',
                            "admin", "The user email does not exist")])
 def test_create_event(contract_nb, starting_date, ending_date, support_email,
-                      location, atendees, note, dict_usr,
+                      location, atendees, notes, dict_usr,
                       user_role, test_session, patch_event, msg):
     usr_support = mock_user(id=68, email="support@mail.fr", role="support")
     if contract_nb == "000C":
@@ -80,12 +80,12 @@ def test_create_event(contract_nb, starting_date, ending_date, support_email,
     test_session.add_all([usr_support, mock_cntr])
     test_session.commit()
     inp0 = f"{contract_nb}\n{starting_date}\n{ending_date}\n{support_email}\n"
-    inp1 = f"{location}\n{atendees}\n{note}\n"
+    inp1 = f"{location}\n{atendees}\n{notes}\n"
     dt_input = inp0 + inp1
     with patch_event(dict_usr, user_role, test_session):
         res = runner.invoke(app, ['create-event'], input=dt_input)
         event = test_session.query(Event).filter_by(
-            location=location, note=note).first()
+            location=location, notes=notes).first()
 
     if contract_nb == "123A":
         assert event.contract.number == "123A"
@@ -147,7 +147,7 @@ def test_update_end_date(key, key_val, dict_usr, new_date,
 @pytest.mark.parametrize('contract_nb, key, key_val, dict_usr,'
                          'new_location, user_role',
                          [('123A', 'id', 66, {'id': 23},
-                           'Pale U', 'trade'),
+                           'Pale U', 'trader'),
                           ('NOAUTH', 'id', 66, None, "BCD",
                            None),
                           ('NOPER', 'id', 66, {'id': 24},
@@ -173,7 +173,7 @@ def test_update_location(contract_nb, key, key_val,
 
 @pytest.mark.parametrize('contract_nb, key, key_val, dict_usr,'
                          'new_attendees, user_role',
-                         [('123A', 'id', 66, {'id': 23}, 321, 'trade'),
+                         [('123A', 'id', 66, {'id': 23}, 321, 'trader'),
                           ('NOAUTH', 'id', 66, None, 123, None),
                           ('NOPER', 'id', 66, {'id': 24}, 1, 'manager')])
 def test_update_attendees(contract_nb, key, key_val, dict_usr, new_attendees,
@@ -195,7 +195,7 @@ def test_update_attendees(contract_nb, key, key_val, dict_usr, new_attendees,
 
 
 @pytest.mark.parametrize('key, key_val, dict_usr, user_role, conf_del',
-                         [('id', 66, {'id': 23}, 'trade', True),
+                         [('id', 66, {'id': 23}, 'trader', True),
                           ('id', 66, None, None, False),
                           ('id', 66, {'id': 24}, 'manager', False)])
 def test_delete_event(key, key_val, dict_usr, user_role, conf_del,

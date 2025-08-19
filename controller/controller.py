@@ -110,7 +110,7 @@ def create_event(data, contract_nb, support_email, session):
         return None, "The contract number does not exist"
     if not user_supp:
         return None, "The user email does not exist"
-    if user_supp.role not in ['admin', 'support', 'trade']:
+    if user_supp.role not in ['admin', 'support', 'trader']:
         msg = "The user support does not have the credentials to be a support"
         return None, msg
     data["contract_id"] = contract.id
@@ -176,10 +176,10 @@ def all_contracts(session, signed=None, payed=None):
     if signed is None and payed is None:
         return contracts
     if signed is True:
-        contracts_signed = [cont for cont in contracts if cont.sigend is True]
+        contracts_signed = [cont for cont in contracts if cont.signed is True]
         return contracts_signed
     if signed is False:
-        contracts_waiting = [cnt for cnt in contracts if cnt.sigend is False]
+        contracts_waiting = [cnt for cnt in contracts if cnt.signed is False]
         return contracts_waiting
     if payed is True:
         payed = [cnt for cnt in contracts if cnt.rest_amount == 0]

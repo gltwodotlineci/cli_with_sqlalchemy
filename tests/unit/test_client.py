@@ -39,7 +39,7 @@ def patch_client():
         msg0 = "You are not authenticated."
         if dict_usr:
             msg0 = None
-            if user_role not in ['admin', 'trade']:
+            if user_role not in ['admin', 'trader']:
                 msg0 = "You have no credentials create a new client"
 
         with patch('authenitication_authorisation.'
@@ -54,7 +54,7 @@ def patch_client():
 @pytest.mark.parametrize("full_name, email, company_name, exit, dict_usr,"
                          "user_role, msg",
                          [('Sandra B', 'new_cl@mail.fr', "No Logo", 0,
-                           {'id': 99}, 'trade', "The new client Sandra B"),
+                           {'id': 99}, 'trader', "The new client Sandra B"),
                           ('Anto No', 'cl3@mail.fr', "J&S", 0, None, None,
                            'You are not authenticated.'),
                           ('Anto No', 'cl2@mail.fr', "No B", 0, {"id": 99},
@@ -109,7 +109,7 @@ def test_no_dublicate_client_email(full_name, email, company_name,
 
 @pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
                          [("email", "existing_cl@mail.fr", "Neo M",
-                           {"id": 99}, 'trade'),
+                           {"id": 99}, 'trader'),
                           ("email", "existing_cl@mail.fr", "Noa Arth",
                            None, None),
                           ("email", "existing_cl@mail.fr", "Noa Parid",
@@ -132,7 +132,7 @@ def test_update_client_name(key, key_val, new_name, dict_usr, user_role,
 
 
 @pytest.mark.parametrize("key, key_val, new_email, dict_usr, user_role",
-                         [("id", 98, "Neo@mail.fr", {"id": 99}, 'trade'),
+                         [("id", 98, "Neo@mail.fr", {"id": 99}, 'trader'),
                           ("id", 98, "no_a@mail.fr", None, None),
                           ("id", 98, "no_p@mail.fr", {"id": 4}, 'manager')])
 def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
@@ -153,7 +153,7 @@ def test_update_client_email(key, key_val, new_email, dict_usr, user_role,
 
 
 @pytest.mark.parametrize("key, key_val, new_email, dict_usr, user_role",
-                         [("id", 98, "Neo@mail.fr", {"id": 99}, 'trade'),])
+                         [("id", 98, "Neo@mail.fr", {"id": 99}, 'trader'),])
 def test_update_no_dublicate_email(key, key_val, new_email, dict_usr,
                                    user_role, test_session, patch_client):
     """
@@ -171,7 +171,7 @@ def test_update_no_dublicate_email(key, key_val, new_email, dict_usr,
 
 
 @pytest.mark.parametrize("key, key_val, new_name, dict_usr, user_role",
-                         [("id", 98, "New Comp M", {"id": 3}, 'trade'),
+                         [("id", 98, "New Comp M", {"id": 3}, 'trader'),
                           ("id", 98, "No Logo", None, None),
                           ("id", 98, "No Perm", {"id": 4}, 'manager')])
 def test_update_client_company(key, key_val, new_name, dict_usr, user_role,

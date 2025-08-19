@@ -203,12 +203,12 @@ def test_update_contract_rest(client_email, key, key_val, rest_amount,
         assert contract.rest_amount != rest_amount
 
 
-@pytest.mark.parametrize("key, key_val, sigend, state, dict_usr,"
+@pytest.mark.parametrize("key, key_val, signed, state, dict_usr,"
                          "user_role",
                          [("id", 19, "True", True, {"id": 33}, 'manager'),
                           ("id", 19, "True", False, None, None),
                           ("id", 19, "True", False, {"id": 23}, 'support')])
-def test_update_contract_signed(key, key_val, sigend, state, dict_usr,
+def test_update_contract_signed(key, key_val, signed, state, dict_usr,
                                 user_role, test_session, patch_contract):
     """
     Test the updating contract number
@@ -217,10 +217,10 @@ def test_update_contract_signed(key, key_val, sigend, state, dict_usr,
     test_session.add(mock_cntr)
     test_session.commit()
     with patch_contract(dict_usr, user_role, test_session):
-        update_contract_signed(key=key, key_val=key_val, val=sigend)
+        update_contract_signed(key=key, key_val=key_val, val=signed)
         contract = test_session.query(Contract).filter_by(id=key_val).first()
 
-    assert contract.sigend is state
+    assert contract.signed is state
 
 
 @pytest.mark.parametrize("key, key_val, dict_usr, user_role, conf_del",

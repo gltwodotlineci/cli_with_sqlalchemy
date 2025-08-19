@@ -61,7 +61,7 @@ User
 
 
 @app.command()
-@call_auth_permission("create a new user.", ["trade", "admin"])
+@call_auth_permission("create a new user.", ["trader", "admin"])
 def create_user(name: Annotated[str, typer.Option(prompt=True)],
                 email: Annotated[str, typer.Option(
                     prompt=True, callback=validator.check_valid_email)],
@@ -84,7 +84,7 @@ def create_user(name: Annotated[str, typer.Option(prompt=True)],
 
 
 @app.command()
-@call_auth_permission("update the user.", ["trade", "admin"])
+@call_auth_permission("update the user.", ["trader", "admin"])
 def update_user_name(key, key_val, val):
     """
     Update User name, by choosing objects identifier field
@@ -100,14 +100,14 @@ def update_user_name(key, key_val, val):
 
 
 @app.command()
-@call_auth_permission("update the user.", ["trade", "admin"])
+@call_auth_permission("update the user.", ["trader", "admin"])
 def update_user_role(key, key_val, val):
     """
     Update User role, by choosing objects identifier field
     and the new role
     """
-    msg = "Please choose the role between trade, admin, manager or support"
-    if val not in ['trade', 'admin', 'manager', 'support']:
+    msg = "Please choose the role between trader, admin, manager or support"
+    if val not in ['trader', 'admin', 'manager', 'support']:
         typer.echo(msg)
         return
 
@@ -139,7 +139,7 @@ Client
 
 
 @app.command()
-@call_auth_permission("create a new client", ["trade", "admin"])
+@call_auth_permission("create a new client", ["trader", "admin"])
 def create_client(full_name: Annotated[str, typer.Option(prompt=True,)],
                   email: Annotated[str, typer.Option(
                       prompt=True, callback=validator.check_valid_email)],
@@ -160,7 +160,7 @@ def create_client(full_name: Annotated[str, typer.Option(prompt=True,)],
 
 
 @app.command()
-@call_auth_permission("update the client.", ["trade", "admin"])
+@call_auth_permission("update the client.", ["trader", "admin"])
 def update_client_name(key, key_val, val):
     """
     Update Client name, by choosing objects identifier field
@@ -176,7 +176,7 @@ def update_client_name(key, key_val, val):
 
 
 @app.command()
-@call_auth_permission("update the client.", ["trade", "admin"])
+@call_auth_permission("update the client.", ["trader", "admin"])
 def update_cl_email(key, key_val, val):
     """
     Update Client email, by choosing objects identifier field
@@ -193,7 +193,7 @@ def update_cl_email(key, key_val, val):
 
 
 @app.command()
-@call_auth_permission("update the client.", ["trade", "admin"])
+@call_auth_permission("update the client.", ["trader", "admin"])
 def update_client_company(key, key_val, val):
     """
     Update Client company name, by choosing objects identifier field
@@ -209,7 +209,7 @@ def update_client_company(key, key_val, val):
 
 
 @app.command()
-@call_auth_permission("delete an existing user.", ["admin", "trade"])
+@call_auth_permission("delete an existing user.", ["admin", "trader"])
 def erease_client(key, key_val):
     del_cl_conf, msg = controller.delete_obj(key=key, key_val=key_val,
                                              selected_cls_nb=2,
@@ -310,16 +310,16 @@ def update_contract_signed(key, key_val, val):
         val = False
     try:
         controller.update_obj(key=key, key_val=key_val, val=val,
-                              field_name="sigend", selected_cls_nb=3,
+                              field_name="signed", selected_cls_nb=3,
                               session=session)
-        typer.echo("The contract number has been updated")
+        typer.echo("The contract state has been updated")
     except Exception as e:
         typer.echo(f"Error {e} the contract has not been updated")
 
 
 @app.command()
 @call_auth_permission("delete an existing user.",
-                      ["admin", "trade", "manager"])
+                      ["admin", "trader", "manager"])
 def erease_contract(key, key_val):
     del_c_conf, msg = controller.delete_obj(key=key, key_val=key_val,
                                             selected_cls_nb=3,
@@ -334,7 +334,7 @@ Event
 
 
 @app.command()
-@call_auth_permission("create a new event", ["trade", "admin", "support"])
+@call_auth_permission("create a new event", ["trader", "admin", "support"])
 def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
                  starting_date: Annotated[str, typer.Option(
                      prompt=True, callback=validator.parse_date)],
@@ -345,14 +345,14 @@ def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
                  location: Annotated[str, typer.Option(prompt=True)],
                  atendees: Annotated[int, typer.Option(
                      prompt=True, callback=validator.amount_check)],
-                 note: Annotated[str, typer.Option(prompt=True)]):
+                 notes: Annotated[str, typer.Option(prompt=True)]):
     """
     Using given data to create new event by calling
     create obj from controller.
     """
 
     data = {"starting_date": starting_date, "ending_date": ending_date,
-            "location": location, "atendees": atendees, "note": note}
+            "location": location, "atendees": atendees, "notes": notes}
 
     event, message = controller.create_event(data, contract_nb,
                                              support_email, session)
@@ -370,7 +370,7 @@ def create_event(contract_nb: Annotated[str, typer.Option(prompt=True)],
 
 @app.command()
 @call_auth_permission("update the event's starting date.",
-                      ["trade", "admin", "support"])
+                      ["trader", "admin", "support"])
 def update_event_start(key, key_val, val):
     """
     Update event starting date, by choosing objects identifier field
@@ -388,7 +388,7 @@ def update_event_start(key, key_val, val):
 
 @app.command()
 @call_auth_permission("update the event's ending date.",
-                      ["trade", "admin", "support"])
+                      ["trader", "admin", "support"])
 def update_event_end(key, key_val, val):
     """
     Update event ending date, by choosing objects identifier field
@@ -406,7 +406,7 @@ def update_event_end(key, key_val, val):
 
 @app.command()
 @call_auth_permission("update the event's location.",
-                      ["trade", "admin", "support"])
+                      ["trader", "admin", "support"])
 def update_event_location(key, key_val, val):
     """
     Update event location, by choosing objects identifier field
@@ -423,7 +423,7 @@ def update_event_location(key, key_val, val):
 
 @app.command()
 @call_auth_permission("update the event's atendees number.",
-                      ["trade", "admin", "support"])
+                      ["trader", "admin", "support"])
 def update_event_attendees(key, key_val, val):
     """
     Update event atendees number, by choosing objects identifier field
@@ -441,7 +441,7 @@ def update_event_attendees(key, key_val, val):
 
 @app.command()
 @call_auth_permission("update the event's atendees number.",
-                      ["trade", "admin"])
+                      ["trader", "admin"])
 def erease_event(key, key_val):
     del_ev_conf, msg = controller.delete_obj(key, key_val, 4, session)
     typer.echo(msg)
@@ -468,20 +468,30 @@ def contracts():
     return view_all.show_contracts(session)
 
 
+# Global help messages
+m1 = "Please choose one of the following numbers to select the type "
+m2 = "of contract you want to see: (signed, unsigned, payed or unpayed)"
+
+
 @app.command()
-def filtered_contracts():
-    m1 = "Please choose one of the next numbers, so yu can select whic kind "
-    m2 = "of contract you want to see (signed, unsigned, payed or unpayed)"
-    print(f"{m1}{m2}")
-    print("for the signed contract wite:          '1' ")
-    print("for the unsigned contract write:       '2' ")
-    print("for the payed contract write:          '3' ")
-    print("for the unpayed contract write:        '4' ")
-    x = input("Please Write 1, 2, 3 or 4 ")
-    if x not in ['1', '2', '3', '4']:
+def filtered_contracts(
+    choice_contract: Annotated[
+        str,
+        typer.Option(
+            prompt=f"{m1}{m2}\n"
+                   "1: Signed\n"
+                   "2: Unsigned\n"
+                   "3: Payed\n"
+                   "4: Unpayed\n"
+                   "Please write 1, 2, 3, or 4"
+        )]):
+    """
+    Select types of contracts, signed, not signed, payed or not payed
+    """
+    if choice_contract not in ['1', '2', '3', '4']:
         print("Plese try again and choose between the numbers 1, 2, 3 or 4")
         return
-    match x:
+    match choice_contract:
         case '1':
             return view_all.show_contracts(session, signed=True)
         case '2':
