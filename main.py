@@ -22,7 +22,6 @@ dotenv.load_dotenv('.env')
 
 sentry_sdk.init(
     dsn=os.getenv("SENTRY_KEY"),
-    # Add data like request headers and IP for users,
     send_default_pii=True,
     integrations=[TyperIntegration()],
 )

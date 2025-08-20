@@ -37,8 +37,6 @@ def patch_contract():
     """
     @contextmanager
     def _patch(dict_usr, user_role, test_session):
-        # if client_email == "no_client@mail.fr":
-        #     client_email = "other@mail.fr"
         msg0 = "You are not authenticated."
         if dict_usr:
             msg0 = None

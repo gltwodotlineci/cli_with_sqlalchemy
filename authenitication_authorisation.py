@@ -7,7 +7,6 @@ import warnings
 
 import jwt
 import os
-import typer
 import functools
 
 warnings.filterwarnings("ignore", category=SAWarning)
@@ -20,7 +19,8 @@ session = Session()
 
 def authenticate():
     try:
-        token = my_token()
+        txt_token = open('token.txt').read()
+        token = txt_token[6:len(txt_token)-1]
         secret = os.getenv('SECRET')
         user_diction = jwt.decode(token, key=secret, algorithms=['HS256', ])
         return user_diction
@@ -58,19 +58,6 @@ def call_auth_permission(type_name: str, roles: list[str]):
     return decorator
 
 
-def verify_user(role: str, obj: str):
-    def callback(r: str):
-        request_user, msg = get_actual_user()
-        if msg is not None:
-            typer.echo("Sorry you are not authenticated")
-            raise typer.Exit(code=1)
-        if request_user.role not in role:
-            typer.echo(f"No credentioals to create a {obj}")
-            raise typer.Exit(code=1)
-        return r
-    return callback
-
-
 def permission(role_list: list[str], user: User):
     try:
         if user.role in role_list:
@@ -79,20 +66,6 @@ def permission(role_list: list[str], user: User):
     except Exception as e:
         print(f"An error occurred while checking permissions: {e}")
         return False, None
-
-
-# def verify_client(email):
-#     return session.query(Client).filter_by(email=email).first()
-#     # try:
-#     #     client = session.query(Client).filter_by(email=email).first()
-#     #     return client
-#     # except Exception:
-#     #     return False
-
-
-def my_token():
-    txt = open('token.txt').read()
-    return txt[6:len(txt)-1]
 
 
 def get_actual_user():
