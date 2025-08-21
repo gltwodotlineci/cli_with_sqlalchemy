@@ -17,3 +17,11 @@ git clone https://github.com/gltwodotlineci/cli_with_sqlalchemy.git
 # Or if we have the SSH key in the github account:
 git clone git@github.com:gltwodotlineci/cli_with_sqlalchemy.git
 ```
+```bash
+# Now we can add the dependences:
+# First, let's enter to the root of the app.
+cd cli_with_sqlalchemy
+python -m pip install -r requirements.txt
+# Or
+python3 -m pip install -r requirements.txt
+```
