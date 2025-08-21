@@ -25,3 +25,10 @@ python -m pip install -r requirements.txt
 # Or
 python3 -m pip install -r requirements.txt
 ```
+### Verify Pep8 criterias
+```bash
+flake8 models.py main.py
+flake8 tests
+flake8 controller/
+flake8 views/
+```
