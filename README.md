@@ -1,0 +1,19 @@
+# Welcome to a CRM app developped in command line interface.
+## This application will be used to create clients, contracts and event. The creation and view of this data will be executed by the user based on its authentication and authorisation
+
+First, we start by creating the virtual environment.
+``` bash
+sudo apt update
+sudo apt install python3-venv
+# Starting the virtual environment
+python3 -m venv env
+source ./env/bin/activate
+```
+
+Now that we have the virtual environment we can start by adding the application in local.
+### Download repository
+``` bash
+git clone https://github.com/gltwodotlineci/cli_with_sqlalchemy.git
+# Or if we have the SSH key in the github account:
+git clone git@github.com:gltwodotlineci/cli_with_sqlalchemy.git
+```
