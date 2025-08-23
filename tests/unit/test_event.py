@@ -4,7 +4,7 @@ from models import Base, Event
 from tests.unit.test_user import mock_user
 from tests.unit.test_contract import mock_contract
 from main import app, update_event_location, update_event_attendees, \
-                 erease_event, update_event_start, update_event_end
+                 erase_event, update_event_start, update_event_end
 
 from unittest.mock import patch
 from contextlib import contextmanager
@@ -207,7 +207,7 @@ def test_delete_event(key, key_val, dict_usr, user_role, conf_del,
     test_session.add(mock_event)
     test_session.commit()
     with patch_event(dict_usr, user_role, test_session):
-        erease_event(key=key, key_val=key_val)
+        erase_event(key=key, key_val=key_val)
         event = test_session.query(Event).filter_by(id=key_val).first()
 
         if conf_del:

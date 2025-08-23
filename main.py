@@ -33,6 +33,11 @@ engine = create_engine("sqlite:///data/data.db", echo=False)
 Session = sessionmaker(bind=engine)
 session = Session()
 
+# Error for testing Sentry
+# y = 1 / 0
+# x = 1 + 'c'
+
+
 
 @app.command()
 def login(email: Annotated[str, typer.Option(
@@ -41,7 +46,6 @@ def login(email: Annotated[str, typer.Option(
               prompt=True, hide_input=True,
               callback=validator.check_password)]):
     user = controller.login_usr(email=email, password=mdp, session=session)
-    # x = 1 + 'c'
     if user is None:
         print("Incorrect Password or email. Please try again!")
     else:
@@ -209,7 +213,7 @@ def update_client_company(key, key_val, val):
 
 @app.command()
 @call_auth_permission("delete an existing user.", ["admin", "trader"])
-def erease_client(key, key_val):
+def erase_client(key, key_val):
     del_cl_conf, msg = controller.delete_obj(key=key, key_val=key_val,
                                              selected_cls_nb=2,
                                              session=session)
@@ -319,7 +323,7 @@ def update_contract_signed(key, key_val, val):
 @app.command()
 @call_auth_permission("delete an existing user.",
                       ["admin", "trader", "manager"])
-def erease_contract(key, key_val):
+def erase_contract(key, key_val):
     del_c_conf, msg = controller.delete_obj(key=key, key_val=key_val,
                                             selected_cls_nb=3,
                                             session=session)
@@ -441,7 +445,7 @@ def update_event_attendees(key, key_val, val):
 @app.command()
 @call_auth_permission("update the event's atendees number.",
                       ["trader", "admin"])
-def erease_event(key, key_val):
+def erase_event(key, key_val):
     del_ev_conf, msg = controller.delete_obj(key, key_val, 4, session)
     typer.echo(msg)
     return del_ev_conf

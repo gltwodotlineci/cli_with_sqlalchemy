@@ -5,7 +5,7 @@ from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
 from main import app, update_cntr_nb, update_contract_rest, \
-                 update_contract_signed, erease_contract, update_cntr_email
+                 update_contract_signed, erase_contract, update_cntr_email
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 import pytest
@@ -234,7 +234,7 @@ def test_delete_contract(key, key_val, dict_usr, user_role,
     test_session.add(mock_cntr)
     test_session.commit()
     with patch_contract(dict_usr, user_role, test_session):
-        erease_contract(key=key, key_val=key_val)
+        erase_contract(key=key, key_val=key_val)
         contract = test_session.query(Contract).filter_by(
             number=key_val).first()
 

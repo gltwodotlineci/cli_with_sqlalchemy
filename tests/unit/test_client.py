@@ -4,7 +4,7 @@ from models import Base, Client
 from unittest.mock import patch
 from contextlib import contextmanager
 from typer.testing import CliRunner
-from main import app, update_client_name, update_cl_email, erease_client, \
+from main import app, update_client_name, update_cl_email, erase_client, \
                  update_client_company
 import pytest
 from sqlalchemy.orm import sessionmaker
@@ -207,7 +207,7 @@ def test_delete_client(key, key_val, dict_usr, user_role, conf_delete,
     test_session.add(client)
     test_session.commit()
     with patch_client(dict_usr, user_role, test_session):
-        erease_client(key=key, key_val=key_val)
+        erase_client(key=key, key_val=key_val)
         client = test_session.query(Client).filter_by(email=key_val).first()
 
         if conf_delete:
